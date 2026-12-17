@@ -1,6 +1,6 @@
 """Motor SQLAlchemy, fábrica de sesiones e inspección del rol de conexión.
 
-El contexto de tenant por transacción (``set_config``) se añade en la Fase 2 (core/tenancy.py).
+El contexto de tenant por transacción (``set_config``) vive en core/tenancy.py.
 """
 
 from collections.abc import Iterator
@@ -30,10 +30,22 @@ def create_session_factory(engine: Engine) -> sessionmaker[Session]:
 
 
 def get_session(request: Request) -> Iterator[Session]:
-    """Dependencia FastAPI: una transacción por petición (commit al final, rollback ante error)."""
+    """Dependencia FastAPI: una transacción por petición (commit al final, rollback ante error).
+
+    Un servicio puede llamar a ``session.commit()`` a mitad de la petición cuando necesita conservar un
+    efecto aunque después responda con error (p. ej. registrar un intento de login fallido). El contexto de
+    tenant es local a la transacción: tras un commit hay que volver a fijarlo (core/tenancy.py).
+    """
     factory: sessionmaker[Session] = request.app.state.session_factory
-    with factory.begin() as session:
+    session = factory()
+    try:
         yield session
+        session.commit()
+    except BaseException:
+        session.rollback()
+        raise
+    finally:
+        session.close()
 
 
 @dataclass(frozen=True)

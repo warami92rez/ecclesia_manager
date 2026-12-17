@@ -26,3 +26,11 @@ def test_settings_normalize_both_urls() -> None:
     assert settings.database_url.startswith("postgresql+psycopg://")
     assert settings.database_url_owner is not None
     assert settings.database_url_owner.startswith("postgresql+psycopg://")
+
+
+def test_settings_require_strong_secret_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, database_url="postgresql://a:b@h/d")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, database_url="postgresql://a:b@h/d", secret_key="corta")

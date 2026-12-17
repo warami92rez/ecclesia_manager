@@ -28,6 +28,8 @@ jobs:
       # Clúster desechable de CI; las pruebas reprovisionan los roles ipuc_*.
       TEST_ADMIN_DATABASE_URL: postgresql://postgres:ci_admin_pw@localhost:5432/postgres
       REQUIRE_DB_TESTS: "1"
+      # Clave solo de CI (las pruebas la leen del entorno); no protege nada.
+      SECRET_KEY: ci-only-secret-key-0123456789-abcdefghijkl
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6

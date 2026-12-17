@@ -12,8 +12,9 @@ from app.core.db import create_db_engine, create_session_factory
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import RequestContextMiddleware
+from app.core.security import PasswordService
 
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.2.0"
 log = get_logger(__name__)
 
 
@@ -27,6 +28,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.settings = settings
         app.state.engine = engine
         app.state.session_factory = create_session_factory(engine)
+        app.state.passwords = PasswordService(settings)
         log.info("api.started", environment=settings.environment, version=APP_VERSION)
         try:
             yield

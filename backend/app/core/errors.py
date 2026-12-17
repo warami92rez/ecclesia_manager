@@ -20,13 +20,20 @@ class AppError(Exception):
     """Error de negocio con código estable para el cliente."""
 
     def __init__(
-        self, *, status_code: int, code: str, title: str, detail: str | None = None
+        self,
+        *,
+        status_code: int,
+        code: str,
+        title: str,
+        detail: str | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(detail or title)
         self.status_code = status_code
         self.code = code
         self.title = title
         self.detail = detail
+        self.headers = headers
 
 
 def get_request_id(request: Request) -> str | None:
@@ -42,6 +49,7 @@ def problem_response(
     title: str,
     detail: str | None = None,
     extra: dict[str, Any] | None = None,
+    headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     body: dict[str, Any] = {
         "type": "about:blank",
@@ -57,8 +65,12 @@ def problem_response(
         body["request_id"] = request_id
     if extra:
         body.update(extra)
-    headers = {"X-Request-ID": request_id} if request_id else None
-    return JSONResponse(body, status_code=status_code, media_type=PROBLEM_JSON, headers=headers)
+    response_headers = dict(headers or {})
+    if request_id:
+        response_headers["X-Request-ID"] = request_id
+    return JSONResponse(
+        body, status_code=status_code, media_type=PROBLEM_JSON, headers=response_headers or None
+    )
 
 
 async def _handle_app_error(request: Request, exc: Exception) -> JSONResponse:
@@ -69,6 +81,7 @@ async def _handle_app_error(request: Request, exc: Exception) -> JSONResponse:
         code=exc.code,
         title=exc.title,
         detail=exc.detail,
+        headers=exc.headers,
     )
 
 

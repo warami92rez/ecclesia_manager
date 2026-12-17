@@ -11,6 +11,8 @@
 --   ipuc_owner   migraciones (propietario de los objetos). No lo usa la aplicación en ejecución.
 --   ipuc_app     API.     Sin superusuario, sin BYPASSRLS, sin CREATE.
 --   ipuc_worker  worker.  Igual que ipuc_app.
+--   ipuc_definer NOLOGIN con BYPASSRLS. Solo es DUEÑO de un puñado de funciones SECURITY DEFINER (flujo de
+--                autenticación y listado de iglesias para el worker, Fase 2). Nadie se conecta con él.
 
 \set ON_ERROR_STOP on
 
@@ -22,6 +24,14 @@ WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = t.r)
 SELECT format('ALTER ROLE ipuc_owner  LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD %L', :'owner_pw')  \gexec
 SELECT format('ALTER ROLE ipuc_app    LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD %L', :'app_pw')    \gexec
 SELECT format('ALTER ROLE ipuc_worker LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD %L', :'worker_pw') \gexec
+
+-- Dueño de las funciones SECURITY DEFINER. BYPASSRLS exige superusuario: por eso se crea aquí y no en migraciones.
+SELECT 'CREATE ROLE ipuc_definer NOLOGIN NOSUPERUSER BYPASSRLS NOCREATEDB NOCREATEROLE'
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ipuc_definer')
+\gexec
+ALTER ROLE ipuc_definer NOLOGIN NOSUPERUSER BYPASSRLS NOCREATEDB NOCREATEROLE;
+-- ipuc_owner necesita poder asignarle la propiedad de las funciones (ALTER FUNCTION ... OWNER TO).
+GRANT ipuc_definer TO ipuc_owner;
 
 SELECT format('CREATE DATABASE %I OWNER ipuc_owner ENCODING ''UTF8'' TEMPLATE template0', :'dbname')
 WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = :'dbname')
@@ -37,6 +47,8 @@ SELECT format('GRANT CONNECT ON DATABASE %I TO ipuc_app, ipuc_worker', :'dbname'
 ALTER SCHEMA public OWNER TO ipuc_owner;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO ipuc_app, ipuc_worker;
+-- CREATE solo para poder ser dueño de funciones (PostgreSQL lo exige al cambiar el dueño). Rol NOLOGIN.
+GRANT USAGE, CREATE ON SCHEMA public TO ipuc_definer;
 
 -- Privilegios por defecto sobre lo que cree ipuc_owner en migraciones futuras.
 ALTER DEFAULT PRIVILEGES FOR ROLE ipuc_owner IN SCHEMA public

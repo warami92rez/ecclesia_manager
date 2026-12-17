@@ -15,7 +15,9 @@ def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit("Uso: python -m app.cli.export_openapi <ruta-de-salida.json>")
     # La URL es ficticia: el esquema se genera sin abrir conexiones.
-    settings = Settings(database_url="postgresql://export:export@localhost/export")
+    settings = Settings(
+        database_url="postgresql://export:export@localhost/export", secret_key="x" * 32
+    )
     schema = create_app(settings).openapi()
     Path(sys.argv[1]).write_text(json.dumps(schema, indent=2, ensure_ascii=False) + "\n")
 
