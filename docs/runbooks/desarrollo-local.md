@@ -104,5 +104,14 @@ Entregue el enlace de restablecimiento en persona o por WhatsApp manualmente; ca
 
 Las pruebas `e2e/auth.spec.ts` usan una iglesia de prueba **en una base de datos de desarrollo** (nunca en producción) y se
 omiten si faltan estas variables: `E2E_ADMIN_EMAIL/PASSWORD` (`church_admin`), `E2E_SECRETARY_EMAIL/PASSWORD` y
-`E2E_RESET_EMAIL/PASSWORD` (ambos `secretary`; el último restablece su propia contraseña). Créelos con los comandos de arriba
-(`create-organization` + dos `create-user`). Con el sistema arrancado: `npm run test:e2e`.
+`E2E_RESET_EMAIL/PASSWORD` (ambos `secretary`; el último restablece su propia contraseña). La Fase 3 añade `E2E_VIEWER_*`
+(rol `viewer`) y `E2E_ACCOUNT_*` (rol `secretary`; sus pruebas cambian la contraseña y cierran sesiones, por eso no se comparte).
+Créelos con los comandos de arriba (`create-organization` + `create-user` por cada rol). Con el sistema arrancado: `npm run test:e2e`.
+
+> El comando `admin` carga la configuración completa: además de `DATABASE_URL_OWNER` necesita `DATABASE_URL` y `SECRET_KEY` definidos.
+>
+> **Límite de intentos:** repetir muchas veces el e2e desde la misma IP agota el límite de fallos (30 por 15 min por IP) y los inicios
+> de sesión devuelven 429. Espere 15 minutos o, **solo en su base de datos de desarrollo**, ejecute `DELETE FROM login_attempts;`.
+>
+> Si reinicia el servidor de Next.js de pruebas, deténgalo por su PID (el proceso se llama `next-server`); un servidor viejo con el
+> *build* borrado produce fallos engañosos.

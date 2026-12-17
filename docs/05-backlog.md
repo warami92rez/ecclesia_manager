@@ -49,7 +49,9 @@ Una historia está terminada solo si cumple **todo**:
 | T-10 | Protección de rutas en frontend | Sin sesión ⇒ redirección a login; sesión expirada manejada; sin tokens en `localStorage` | P0 | S |
 | T-11 | Auditoría base (servicio + tabla) | Eventos de login, cambio de rol, reset; consulta solo `church_admin` | P1 | M |
 
-## E-03 · Interfaz y dashboard (Fase 3)
+## E-03 · Interfaz y dashboard (Fase 3) — ✅ entregada, ver [informe](12-fase-3-interfaz-dashboard.md)
+
+> Notas de entrega: **U-06 (gráficas) se difiere** a las fases 4–5: sin datos reales serían ejes vacíos. U-05 queda con todos los widgets en `unavailable`/vacío hasta que cada módulo aporte su *provider*. U-03: `MoneyText` se estrena en Finanzas (Fase 5).
 
 | ID | Historia | Criterios de aceptación | Prio | Tam. |
 |----|----------|------------------------|:----:|:----:|

@@ -14,8 +14,10 @@ Entregables de la **Fase 0 (Descubrimiento y planificación)**. Fecha: 2026-12-1
 | 8 | [08-decisiones-pendientes.md](08-decisiones-pendientes.md) | Preguntas que requieren decisión del cliente, con alternativas y recomendación |
 | 9 | [09-fase-1-fundaciones.md](09-fase-1-fundaciones.md) | Informe de la Fase 1: qué funciona, qué no se pudo verificar |
 | 10 | [10-fase-2-multitenancy-auth.md](10-fase-2-multitenancy-auth.md) | Informe de la Fase 2: tenancy, autenticación, RBAC, qué falta |
+| 11 | [11-sistema-de-diseno.md](11-sistema-de-diseno.md) | Sistema de diseño: tokens, contraste verificado, componentes, navegación |
+| 12 | [12-fase-3-interfaz-dashboard.md](12-fase-3-interfaz-dashboard.md) | Informe de la Fase 3 |
 | — | [runbooks/](runbooks/desarrollo-local.md) | Desarrollo local · [spike F-07](runbooks/spike-f07.md) |
-| — | [adr/](adr/README.md) | Registro de decisiones técnicas (ADR-0001 … ADR-0018) |
+| — | [adr/](adr/README.md) | Registro de decisiones técnicas (ADR-0001 … ADR-0019) |
 
 ## Fuentes
 

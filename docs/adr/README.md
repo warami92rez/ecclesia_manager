@@ -23,5 +23,6 @@ Formato: *Contexto → Decisión → Alternativas → Consecuencias*. Estado: **
 | [0016](0016-estrategia-de-pruebas.md) | Estrategia de pruebas | Propuesto |
 | [0017](0017-despliegue-railway.md) | Despliegue en Railway | Propuesto |
 | [0018](0018-privacidad-familia-pastoral.md) | Privacidad de la familia pastoral | Propuesto |
+| [0019](0019-panel-honesto-y-marco-de-aplicacion.md) | Panel con estados honestos y marco de aplicación | Implementado (Fase 3) |
 
 Para añadir un ADR: copiar el último, numerar de forma consecutiva, no reescribir los aceptados (sustituirlos con uno nuevo).
