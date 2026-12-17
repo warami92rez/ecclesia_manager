@@ -39,7 +39,7 @@ Una historia está terminada solo si cumple **todo**:
 | T-02 | Contexto de tenant por transacción | Valor no persiste tras `COMMIT/ROLLBACK`; sin contexto ⇒ 0 filas; probado con pool | P0 | M |
 | T-03 | Login / logout / `GET /auth/me` | Argon2id; cookie HttpOnly+Secure+SameSite; mensajes uniformes; límite de intentos; hash de token en BD | P0 | L |
 | T-04 | CSRF y cabeceras de seguridad | Métodos no seguros sin token ⇒ 403; cabeceras (CSP, HSTS, nosniff, frame-ancestors) presentes | P0 | M |
-| T-05 | Recuperación de contraseña | Token de un solo uso con caducidad; respuesta uniforme; invalida sesiones; correo vía adaptador (en dev: Mailpit) | P0 | M |
+| T-05 | Recuperación de contraseña | **Restablecimiento asistido** (D-01): `church_admin`/CLI genera enlace de un solo uso con caducidad, hash en BD, auditado; invalida sesiones. Sin correo en producción | P0 | M |
 | T-06 | Gestión de sesiones | Listar sesiones activas, cerrar una/otras; cambio de organización activa validado | P1 | M |
 | T-07 | RBAC por permisos | `core/permissions.py` única fuente; `require_permission` en cada ruta; prueba que falla si una ruta carece de auth | P0 | M |
 | T-08 | Comando administrativo para crear iglesia + admin + semillas (categorías) | Idempotente; registra auditoría; no existe endpoint público de alta | P0 | M |
@@ -135,8 +135,8 @@ Una historia está terminada solo si cumple **todo**:
 |----|----------|------------------------|:----:|:----:|
 | W-01 | Worker independiente con bucle, apagado ordenado y logs | Proceso aparte; no importa `app.api`; reinicia sin pérdida | P0 | M |
 | W-02 | Bandeja in-app (listar, marcar leída, contador) | Solo del usuario/iglesia activa | P0 | M |
-| W-03 | Outbox de correo con reintentos y *backoff* | Estados `pending→sent/failed/dead`; `SKIP LOCKED`; lease; reintento máximo configurable | P1 | L |
-| W-04 | Adaptador de correo (SMTP/API) + plantillas en español | Sin PII innecesaria; Mailpit en desarrollo | P1 | M |
+| W-03 | Outbox de notificaciones con reintentos y *backoff* (canal `email` deshabilitado en producción, D-01) | Estados `pending→sent/failed/dead`; `SKIP LOCKED`; lease; reintento máximo configurable | P1 | L |
+| W-04 | Adaptador de correo (SMTP/API) + plantillas en español | **P2 / diferido** (D-01): sin correo en producción; solo si se obtiene dominio. Mailpit en desarrollo | P2 | M |
 | W-05 | Preferencias de notificación por usuario | Respetadas por el worker | P1 | S |
 | W-06 | Pruebas de duplicados y reintentos | Doble ejecución concurrente ⇒ 1 aviso; fallo de proveedor ⇒ reintento; `dead` visible | P0 | M |
 | W-07 | Limpieza periódica (sesiones, tokens, intentos) | Idempotente | P1 | S |

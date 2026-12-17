@@ -24,7 +24,7 @@ El prompt ubica el **worker** en la Fase 6, pero «recordatorios» ya forman par
 
 - **Fase 4** incluye el **worker mínimo** y la **bandeja in-app** (outbox con canal in-app), de modo que el
   recordatorio sea real de extremo a extremo y se pruebe la idempotencia desde el inicio.
-- **Fase 6** añade **correo**, reintentos con *backoff*, preferencias y el resto (actas).
+- **Fase 6** añade reintentos con *backoff*, preferencias y el resto (actas).
 
 Alternativa: respetar el prompt al pie de la letra (Fase 4 solo guarda reglas de recordatorio y Fase 6 las envía).
 Costo: el flujo «recordatorio» no sería verificable hasta la Fase 6.

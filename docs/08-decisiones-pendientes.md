@@ -5,7 +5,7 @@ y necesito su respuesta antes de la fase indicada. El resto procederé con la re
 
 | ID | Decisión | Alternativas | Recomendación | Necesaria antes de |
 |----|----------|--------------|---------------|:------------------:|
-| D-01 | **Proveedor y dominio de correo** (recuperación de contraseña y avisos) | a) API HTTP de un proveedor transaccional · b) SMTP de un proveedor existente · c) AWS SES | **Respondida (2026-12-17):** gratuito y **sin dominio propio por ahora**. Se construye un **adaptador** de correo (`console`/`smtp` para desarrollo, `brevo` por API HTTPS para el piloto); la recuperación de contraseña **no depende** del correo (hay restablecimiento asistido por `church_admin`/CLI). Detalle y límites en la sección «D-01 — análisis» abajo | ✔ Fase 2 (proveedor real: antes de Fase 6) |
+| D-01 | **Proveedor y dominio de correo** (recuperación de contraseña y avisos) | a) API HTTP de un proveedor transaccional · b) SMTP · c) AWS SES · d) sin correo | **Resuelta (2026-12-17): (d) sin correo en producción por ahora** y sin dominio. Recuperación = restablecimiento asistido (enlace de un solo uso generado por `church_admin`/CLI, entregado en persona o por WhatsApp). Avisos = bandeja in-app. El adaptador de correo queda como extensión futura (ver «D-01 — análisis» y D-18) | ✔ Fase 2 |
 | D-02 | **Datos de la iglesia piloto**: nombre visible y corto, ciudad, zona horaria, correo de Secretaría, quién recupera la cuenta | — | **Respondida parcialmente:** nombre «IPUC Barrios Unidos», ciudad Santa Rosa de Cabal (Risaralda), zona `America/Bogota`. **Falta el correo de Secretaría** (y quién recupera la cuenta) para el comando de alta | Fase 2 (falta correo) |
 | D-03 | **Matriz de permisos** (doc 01 §1.3), en especial: ¿Secretaría ve y edita *Familia pastoral*? ¿Tesorería ve finanzas en el MVP? | a) Secretaría con acceso por defecto, revocable · b) Solo `church_admin`/`pastor` | **Respondida:** sí, Secretaría ve y edita *Familia pastoral* (opción a): permiso propio `pastoral:read/write`, revocable por `church_admin`, lectura auditada. *Tesorería/finanzas queda según doc 01 §1.3* (no se preguntó aparte) | ✔ Fase 2 |
 | D-04 | **Fechas del 29 de febrero** (cumpleaños/aniversarios anuales) | a) 28-feb en años no bisiestos · b) 1-mar | (a) | Fase 4 |
@@ -22,6 +22,7 @@ y necesito su respuesta antes de la fase indicada. El resto procederé con la re
 | D-15 | **Nombre del repositorio**: el actual es `ecclesia_manager`; el prompt sugiere `ipuc-barrios-unidos/` | a) Usar este repo como raíz del monorepo · b) Renombrar | (a); el nombre del producto en la UI es «IPUC Barrios Unidos» | Fase 1 |
 | D-16 | **Documentos**: tipos permitidos, tamaño máximo y retención | Propuesta: PDF, JPG, PNG, DOCX, XLSX; 10 MB; retención definida por la iglesia (se documenta; no se purga automáticamente en MVP) | Aceptar | Fase 5 |
 | D-17 | **Datos reales**: ¿quién aporta y verifica proyectos, saldos, fechas y compromisos iniciales? | — | La iglesia (responsable autorizado). El sistema no precarga cifras; los ejemplos del prompt (sillas, techo, Corpentunida, etc.) son **solo** datos que usted registrará | Fase 5 |
+| D-18 | **WhatsApp para notificaciones** (solo si es gratis) | a) API oficial (WhatsApp Business Platform) · b) librerías no oficiales · c) enlace manual `wa.me` · d) nada | **Resuelta: (d) por ahora.** La API oficial es de pago por mensaje (plantillas de utilidad cobrables) y (b) infringe los términos de WhatsApp (riesgo de bloqueo del número). Opcional futuro (c): botón «Compartir por WhatsApp» que abre un mensaje prellenado, gratis y manual. Ver «D-18 — análisis» | ✔ Fase 2 |
 
 ## D-01 — análisis (correo gratuito sin dominio)
 
@@ -50,6 +51,26 @@ ello:
    registra aquí. Alternativa a evaluar si Brevo falla: API de Gmail (HTTPS) con la cuenta de la iglesia.
 4. Si más adelante se adquiere un dominio (≈ costo anual bajo; verificar precio vigente), se configuran SPF/DKIM/DMARC y se
    cambia solo la variable de entorno del remitente; no hay cambio de código.
+
+### Decisión final del usuario (2026-12-17)
+
+«Por el momento para producción no vamos a usar correo.» Consecuencias: no se configura proveedor ni dominio; el canal
+`email` del outbox queda **definido pero deshabilitado** (no se implementa el envío hasta que se decida lo contrario);
+Mailpit solo en desarrollo; los avisos y recordatorios llegan **solo a la bandeja in-app** (la Secretaría debe abrir la
+aplicación para verlos — riesgo R-08 reformulado).
+
+## D-18 — análisis (WhatsApp gratuito)
+
+Verificado el 2026-12-17 con documentación de Meta y guías de terceros (las tarifas exactas para Colombia **no** se pudieron confirmar):
+
+- Desde el 1-jul-2025 la [plataforma oficial de WhatsApp Business](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) cobra **por mensaje**
+  entregado según categoría y país. Un recordatorio iniciado por la iglesia fuera de la ventana de 24 h solo puede ser una **plantilla**
+  aprobada, y las de utilidad son cobrables ([resumen de Twilio](https://support.twilio.com/hc/en-us/articles/30304057900699-Notice-Changes-to-WhatsApp-s-Pricing-July-2025)); además exige cuenta de Meta Business y verificación.
+  Las fuentes discrepan sobre si queda algún volumen gratuito: **no hay un canal gratuito fiable** para recordatorios.
+- Las librerías no oficiales (emulan WhatsApp Web) son gratuitas pero **contravienen los términos de uso** y pueden bloquear el
+  número de la iglesia; se descartan.
+- Opción sin costo y permitida: **enlace `wa.me`** con texto prellenado (acción manual de la persona). No es integración ni
+  notificación automática; puede añadirse más adelante como botón (p. ej. para compartir el enlace de restablecimiento) sin cambiar la arquitectura.
 
 ## Aclaraciones sobre cosas que **no** voy a asumir
 

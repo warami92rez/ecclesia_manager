@@ -17,7 +17,7 @@
 - **Clave de idempotencia:** `type:rule_id:occurrence_date:offset:recipient_membership_id`.
 - **Semántica de entrega:** *al menos una vez*. Un correo podría duplicarse solo si el proceso cae entre el envío y la
   confirmación; se registra `provider_message_id` y se documenta.
-- **Canales:** bandeja in-app (la propia fila de `notifications`) y correo. WhatsApp: futuro (nuevo valor de `channel`).
+- **Canales:** bandeja in-app (la propia fila de `notifications`) — **único canal activo en producción** (decisión D-01/D-18: sin correo ni WhatsApp por ahora). `email` queda modelado pero deshabilitado por configuración; WhatsApp: futuro (nuevo valor de `channel`), solo si resulta gratuito.
 - **Contenido mínimo:** títulos y enlaces; sin volcar descripciones, actas ni importes en correos.
 - **Escalabilidad:** varias réplicas son seguras (`SKIP LOCKED`); en el MVP, una.
 - Las mismas piezas generan alertas de **vencimiento** (facturas, obligaciones, tareas) y generan periodos de facturas
