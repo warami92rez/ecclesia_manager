@@ -13,7 +13,9 @@ Soportes y comprobantes son sensibles y no deben guardarse como binarios en Post
   de entidad) y `CHECK` «exactamente una». Acceso a un documento = permiso de lectura sobre alguna entidad vinculada.
 - **Clave de objeto** `org/{organization_id}/{uuid}`, con `CHECK` en BD de que la clave incluye el tenant.
 - **Subida:** límite de tamaño (propuesto 10 MB), lista blanca de extensiones/MIME, **detección de tipo por contenido**,
-  `sha256`, nombre original solo como metadato.
+  `sha256`, nombre original solo como metadato. **Integridad:** el cliente declara `size_bytes` y `sha256` en campos previos al
+  archivo y el backend los compara con lo recibido y rechaza si difieren, porque el proxy de Next.js trunca cuerpos que superan
+  su límite sin avisar y reescribe `Content-Length` (verificado en el spike F-07). La interfaz valida el tamaño antes de enviar.
 - **Descarga:** por el backend (autoriza → lee del bucket → transmite) con `Content-Disposition: attachment`,
   `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`. No se exponen URLs del bucket al navegador en el MVP.
 - **Borrado lógico** (`deleted_at`) y purga diferida; sin listado de objetos desde el cliente.

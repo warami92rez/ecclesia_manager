@@ -8,8 +8,8 @@ secretaría, actas y recordatorios de una iglesia local, diseñada desde el inic
 
 | Fase | Estado |
 |------|--------|
-| 0. Descubrimiento y planificación | **Entregada — pendiente de aprobación** |
-| 1. Fundaciones | No iniciada |
+| 0. Descubrimiento y planificación | ✅ Aprobada |
+| 1. Fundaciones | **Entregada — pendiente de aprobación** ([informe](docs/09-fase-1-fundaciones.md)) |
 | 2. Multi-tenancy y autenticación | No iniciada |
 | 3. Interfaz y dashboard | No iniciada |
 | 4. Calendario y tareas | No iniciada |
@@ -17,9 +17,19 @@ secretaría, actas y recordatorios de una iglesia local, diseñada desde el inic
 | 6. Actas y notificaciones | No iniciada |
 | 7. Pruebas y despliegue | No iniciada |
 
-Todavía **no hay código de aplicación**. Esta fase produjo únicamente documentación.
+La Fase 1 deja la base técnica: API, worker (esqueleto), frontend, migraciones, roles de BD, CI y pruebas.
+Todavía **no hay funcionalidades de negocio** (login, calendario, etc.): llegan desde la Fase 2.
 
-## Documentación (Fase 0)
+## Cómo arrancar
+
+```bash
+docker compose up --build     # todo el sistema (ver docs/runbooks/desarrollo-local.md; sin verificar en CI aún)
+```
+
+Frontend <http://localhost:3000> · API <http://localhost:8000/api/v1/docs>. Sin Docker, pruebas y comandos de calidad:
+[docs/runbooks/desarrollo-local.md](docs/runbooks/desarrollo-local.md).
+
+## Documentación
 
 Empiece por [`docs/README.md`](docs/README.md), que indexa todo:
 
@@ -35,6 +45,6 @@ Empiece por [`docs/README.md`](docs/README.md), que indexa todo:
 
 ## Stack previsto (versiones verificadas el 2026-12-17)
 
-Next.js 16 · React 19 · TypeScript 6.0 · Tailwind 4 · shadcn/ui · FullCalendar 7 · Recharts 3 ·
+Next.js 16 · React 19 · TypeScript 5.9 · Tailwind 4 · shadcn/ui · FullCalendar 7 (Fase 4) · Recharts 3 (Fase 3) ·
 FastAPI · SQLAlchemy 2.1 · Alembic · Pydantic 2 · PostgreSQL 16+ · Docker · Railway.
 Detalle y justificación en [ADR-0015](docs/adr/0015-versiones-y-toolchain.md).

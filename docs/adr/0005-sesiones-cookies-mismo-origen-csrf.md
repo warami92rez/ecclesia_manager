@@ -14,11 +14,18 @@ Frontend y backend serán servicios distintos de Railway con dominios distintos.
 - **Mismo origen vía *rewrite***: el navegador solo habla con el frontend; Next.js reenvía `/api/*` al backend por la red
   privada de Railway. La cookie la establece el origen del frontend (*first-party*). El backend no queda expuesto por
   CORS abierto; si tiene dominio público, solo acepta el origen del frontend.
-- **CSRF:** `SameSite=Lax` + verificación de `Origin`/`Host` + token CSRF por sesión (cabecera `X-CSRF-Token`) en
+- **CSRF:** `SameSite=Lax` + verificación de `Origin` contra **`X-Forwarded-Host`** (el proxy reescribe `Host`; ver spike F-07) + token CSRF por sesión (cabecera `X-CSRF-Token`) en
   métodos no seguros. Las respuestas con datos llevan `Cache-Control: no-store`.
 - **Cabeceras:** CSP estricta, `Strict-Transport-Security`, `X-Content-Type-Options`, `frame-ancestors 'none'`,
   `Referrer-Policy`.
 - Sin tokens ni datos sensibles en `localStorage`/`sessionStorage`.
+
+- **Backend solo en red privada:** como la comprobación de `Origin` confía en `X-Forwarded-Host`/`-For`/`-Proto`, el backend
+  no debe ser accesible desde Internet; si algún día lo fuera, esas cabeceras solo se aceptarán de proxies de confianza.
+- **Implementación del reenvío:** `frontend/src/proxy.ts` (Next 16 `proxy`), leyendo `BACKEND_INTERNAL_URL` **en tiempo de
+  ejecución**. Se prefiere a `rewrites()` de `next.config`, que se resuelven en el *build* y obligarían a una imagen por entorno.
+- **Cuerpos grandes:** el proxy trunca en silencio y reescribe `Content-Length` por encima de `proxyClientMaxBodySize`
+  (fijado en 12 MB). Ver ADR-0012 para la verificación de integridad en subidas.
 
 ## Alternativas
 - *JWT en cookie*: sin ventajas aquí y revocación más difícil.

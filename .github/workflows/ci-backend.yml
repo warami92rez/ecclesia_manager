@@ -1,0 +1,48 @@
+name: CI backend
+
+on:
+  push:
+    branches: [master]
+    paths: ["backend/**", "infra/docker/postgres/**", ".github/workflows/ci-backend.yml"]
+  pull_request:
+    paths: ["backend/**", "infra/docker/postgres/**", ".github/workflows/ci-backend.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci_admin_pw
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      # Clúster desechable de CI; las pruebas reprovisionan los roles ipuc_*.
+      TEST_ADMIN_DATABASE_URL: postgresql://postgres:ci_admin_pw@localhost:5432/postgres
+      REQUIRE_DB_TESTS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+      - run: uv sync --frozen
+      - name: Ruff (lint)
+        run: uv run ruff check .
+      - name: Ruff (formato)
+        run: uv run ruff format --check .
+      - name: MyPy
+        run: uv run mypy
+      - name: Pytest (PostgreSQL real, rol sin privilegios)
+        run: uv run pytest -q
+      - name: El esquema OpenAPI exportado coincide con el commiteado
+        run: |
+          uv run python -m app.cli.export_openapi /tmp/openapi.json
+          diff -u ../frontend/openapi.json /tmp/openapi.json

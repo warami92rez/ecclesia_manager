@@ -18,9 +18,9 @@ ipuc-barrios-unidos/                 (este repositorio: warami92rez/ecclesia_man
 │   └── runbooks/                    # despliegue, backup/restauración, alta de iglesia
 ├── infra/
 │   ├── docker/
-│   │   └── postgres/init/           # 00-roles.sh (crea ipuc_app / ipuc_worker en local)
-│   ├── railway/                     # railway.<servicio>.toml (config-as-code) y notas de variables
-│   └── scripts/                     # provision_db_roles.sh, backup_check.sh, seed_dev.py (solo dev)
+│   │   └── postgres/                # provision_roles.sql (idempotente; local, CI y Railway) y 00-provision-roles.sh
+│   ├── railway/                     # (Fase 7) railway.<servicio>.toml (config-as-code) y notas de variables
+│   └── scripts/                     # provision_db_roles.sh (Fase 1); backup_check.sh (Fase 7)
 ├── backend/
 │   ├── pyproject.toml               # dependencias, ruff, mypy, pytest
 │   ├── Dockerfile
@@ -44,7 +44,8 @@ ipuc-barrios-unidos/                 (este repositorio: warami92rez/ecclesia_man
 │   │   │   ├── security.py          # Argon2id, tokens, hash de sesión, CSRF
 │   │   │   ├── permissions.py       # roles → permisos (única fuente de verdad)
 │   │   │   ├── clock.py             # reloj inyectable
-│   │   │   ├── logging.py  errors.py  storage.py  email.py
+│   │   │   ├── logging.py  errors.py  middleware.py  storage.py  email.py   (storage/email: fases 5–6)
+│   │   ├── cli/                     # export_openapi.py (Fase 1); altas administrativas (Fase 2)
 │   │   ├── models/                  # SQLAlchemy 2.x, un archivo por dominio
 │   │   ├── schemas/                 # Pydantic v2: *Create, *Update, *Read
 │   │   ├── repositories/            # acceso a datos, un archivo por dominio
@@ -54,18 +55,21 @@ ipuc-barrios-unidos/                 (este repositorio: warami92rez/ecclesia_man
 │   │       ├── main.py              # punto de entrada del worker (bucle)
 │   │       └── jobs/                # generate_reminders.py, deliver_notifications.py, generate_bills.py
 │   └── tests/
-│       ├── conftest.py              # postgres real, roles, fábricas, reloj falso
+│       ├── conftest.py  dbtools.py  # postgres real, roles, migraciones por subproceso
 │       ├── unit/                    # recurrencia, saldos, estados
 │       ├── integration/             # endpoints + BD
 │       ├── security/                # authn, authz, aislamiento multi-tenant, RLS directo
 │       └── architecture/            # rutas sin auth, tablas sin RLS, dependencias entre capas
 ├── frontend/
 │   ├── package.json  tsconfig.json  next.config.ts  eslint.config.mjs  .prettierrc
+│   ├── openapi.json                 # contrato exportado del backend (commiteado; CI verifica que coincide)
+│   ├── scripts/gen-api.mjs          # regenera openapi.json y src/types/api.d.ts
 │   ├── Dockerfile
 │   ├── .env.example
 │   ├── playwright.config.ts  vitest.config.ts
 │   ├── e2e/                         # pruebas Playwright
 │   └── src/
+│       ├── proxy.ts                 # reenvía /api/* al backend en tiempo de ejecución (ADR-0005)
 │       ├── app/                     # rutas App Router
 │       │   ├── (auth)/login  recuperar-contrasena  restablecer
 │       │   └── (app)/               # layout con sidebar + header; rutas protegidas

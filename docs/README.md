@@ -12,6 +12,8 @@ Entregables de la **Fase 0 (Descubrimiento y planificación)**. Fecha: 2026-12-1
 | 6 | [06-riesgos.md](06-riesgos.md) | Registro de riesgos con mitigaciones |
 | 7 | [07-plan-implementacion.md](07-plan-implementacion.md) | Plan por fases, criterios de salida, definición de terminado |
 | 8 | [08-decisiones-pendientes.md](08-decisiones-pendientes.md) | Preguntas que requieren decisión del cliente, con alternativas y recomendación |
+| 9 | [09-fase-1-fundaciones.md](09-fase-1-fundaciones.md) | Informe de la Fase 1: qué funciona, qué no se pudo verificar |
+| — | [runbooks/](runbooks/desarrollo-local.md) | Desarrollo local · [spike F-07](runbooks/spike-f07.md) |
 | — | [adr/](adr/README.md) | Registro de decisiones técnicas (ADR-0001 … ADR-0018) |
 
 ## Fuentes

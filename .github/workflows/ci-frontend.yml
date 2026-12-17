@@ -1,0 +1,42 @@
+name: CI frontend
+
+on:
+  push:
+    branches: [master]
+    paths: ["frontend/**", ".github/workflows/ci-frontend.yml"]
+  pull_request:
+    paths: ["frontend/**", ".github/workflows/ci-frontend.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Prettier
+        run: npm run format:check
+      - name: ESLint
+        run: npm run lint
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Vitest
+        run: npm test
+      - name: Los tipos de la API coinciden con openapi.json
+        run: |
+          npx openapi-typescript openapi.json -o /tmp/api.d.ts
+          diff -u src/types/api.d.ts /tmp/api.d.ts
+      - name: Build de producción
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

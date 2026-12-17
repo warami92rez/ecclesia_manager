@@ -1,0 +1,84 @@
+# Entorno de DESARROLLO LOCAL. Las contraseñas de abajo son solo para desarrollo y no deben reutilizarse
+# nunca en staging ni producción (allí se generan como secretos de Railway). Ver docs/runbooks/desarrollo-local.md
+name: ipuc
+
+x-backend-env: &backend-env
+  ENVIRONMENT: development
+  LOG_FORMAT: console
+  DATABASE_URL: postgresql://ipuc_app:${IPUC_APP_PASSWORD:-dev_app_pw}@postgres:5432/ipuc
+  DATABASE_URL_OWNER: postgresql://ipuc_owner:${IPUC_OWNER_PASSWORD:-dev_owner_pw}@postgres:5432/ipuc
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-dev_admin_pw}
+      IPUC_DB_NAME: ipuc
+      IPUC_OWNER_PASSWORD: ${IPUC_OWNER_PASSWORD:-dev_owner_pw}
+      IPUC_APP_PASSWORD: ${IPUC_APP_PASSWORD:-dev_app_pw}
+      IPUC_WORKER_PASSWORD: ${IPUC_WORKER_PASSWORD:-dev_worker_pw}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/docker/postgres/00-provision-roles.sh:/docker-entrypoint-initdb.d/00-provision-roles.sh:ro
+      - ./infra/docker/postgres/provision_roles.sql:/provision/provision_roles.sql:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ipuc"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    environment: *backend-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build: ./backend
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health/ready', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.workers.main"]
+    environment:
+      <<: *backend-env
+      DATABASE_URL: postgresql://ipuc_worker:${IPUC_WORKER_PASSWORD:-dev_worker_pw}@postgres:5432/ipuc
+      WORKER_POLL_INTERVAL_SECONDS: "30"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    build: ./frontend
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  # Servidor SMTP de pruebas para la recuperación de contraseña (Fase 2). Interfaz web en :8025.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  pgdata:
