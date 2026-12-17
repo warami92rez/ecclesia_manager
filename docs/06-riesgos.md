@@ -1,0 +1,27 @@
+# 6. Riesgos identificados
+
+**Probabilidad (P)** y **Impacto (I):** A = alta · M = media · B = baja.
+
+| ID | Riesgo | P | I | Mitigación | Cuándo se valida |
+|----|--------|:-:|:-:|-----------|------------------|
+| R-01 | **Fuga de datos entre iglesias** (olvido de filtro, consulta global, archivo, búsqueda, log) | M | **Crítico** | RLS forzado + FKs compuestas + autorización por endpoint + suite de aislamiento obligatoria en CI; prueba que falla si una tabla de negocio no tiene RLS | Fase 2 y cada fase |
+| R-02 | **RLS ineficaz porque la app conecta como superusuario/propietario** (Railway crea `postgres` superusuario) | A | Crítico | Roles `ipuc_owner`/`ipuc_app`/`ipuc_worker`; `FORCE ROW LEVEL SECURITY`; la suite corre con `ipuc_app` real; script de aprovisionamiento documentado; chequeo en `/health/ready` de que el rol activo no es superusuario ni `BYPASSRLS` | Fase 1–2 y 7 |
+| R-03 | **Contexto de tenant contaminado en el pool** | B | Crítico | `set_config(..., true)` por transacción; sin contexto ⇒ cero filas; prueba de reutilización de conexión tras commit/rollback/excepción | Fase 2 |
+| R-04 | **Incompatibilidad de versiones recientes**: TypeScript 7.0.2 es la última, pero `typescript-eslint` 8.76 y `eslint-config-next` 16.5 declaran `typescript < 6.1`; FullCalendar 7 y Vitest 5 son mayores muy nuevos | A | M | Fijar **TypeScript 6.0.x**; spike F-07 con lockfile antes de construir; versiones exactas en `package-lock.json`/`uv.lock`; Renovate/Dependabot con CI | Fase 1 |
+| R-05 | **Cookies y proxy entre servicios Railway** (dominios distintos, `SameSite`, tamaño de cuerpo en el rewrite de Next) | M | M | Patrón mismo origen (ADR-0005); spike F-07 probando cookies, CSRF y subida de 10 MB a través del rewrite; fallback: dominio propio con subdominios hermanos | Fase 1 |
+| R-06 | **Recurrencia y zonas horarias** (bisiestos, cambios de hora, series largas) | M | M | RRULE + `zoneinfo` + reloj inyectable; tests con casos límite; series acotadas; expansión solo por rango | Fase 4 |
+| R-07 | **Notificaciones duplicadas o perdidas** | M | M | `dedupe_key` único + `ON CONFLICT`; outbox con lease y reintentos; pruebas de concurrencia; semántica «al menos una vez» documentada | Fase 4 y 6 |
+| R-08 | **Entregabilidad de correo** (SPF/DKIM/DMARC, proveedor) | A | M | Decisión D-01 temprana; dominio propio; Mailpit en dev; estado de entrega visible; `dead` revisable | Fase 6–7 |
+| R-09 | **Datos financieros incorrectos o confundidos con contabilidad** | M | Alto | Saldo siempre derivado; pagos inmutables; anulación con motivo; textos «informativo»; D-09; sin datos precargados; confirmación con el responsable autorizado | Fase 5 |
+| R-10 | **Privacidad pastoral** (acceso excesivo, métricas indebidas) | M | Alto | Permiso `pastoral:*` propio; tabla separada; sin campos de desempeño; auditoría de lectura; año de nacimiento opcional | Fase 4 |
+| R-11 | **Archivos maliciosos o sensibles** | M | M | Validación por contenido, límite de tamaño, nombres generados, descarga como `attachment` + `nosniff`, bucket privado, acceso vía backend; sin antivirus en MVP (decisión consciente, registrada) | Fase 5–6 |
+| R-12 | **Migraciones Alembic no detectan RLS/triggers** (el *autogenerate* los ignora) | A | M | Migraciones revisadas a mano; helper `enable_tenant_rls(table)`; test de esquema compara contra el esperado; `upgrade`/`downgrade` en CI | Fase 1 en adelante |
+| R-13 | **Perder datos en producción** (backup sin probar) | M | Alto | Backups + PITR si el plan lo permite; **restauración probada y documentada** antes del piloto (historia Z-04 del backlog) | Fase 7 |
+| R-14 | **Crecimiento de alcance** (ERP de iglesia) | A | M | Lista «fuera del MVP»; cada adición pasa por decisión explícita; backlog P2 | Siempre |
+| R-15 | **Dependencia de una sola persona/agente** (conocimiento del despliegue) | M | M | Runbooks, ADR, `.env.example`, docker compose reproducible, CI | Fase 7 |
+| R-16 | **Entorno de pruebas del agente sin Docker/PostgreSQL utilizable** (esta sesión es un contenedor; hay cliente `psql` y Docker CLI, pero no se verificó que el daemon funcione ni que haya servidor PostgreSQL) | M | M | Verificar en Fase 1; alternativa: instalar PostgreSQL por `apt` (mirror Ubuntu permitido) o usar servicio de PostgreSQL en GitHub Actions. Las pruebas de RLS **requieren** PostgreSQL real | Fase 1 |
+| R-17 | **Costo de infraestructura** (4 servicios + PostgreSQL + bucket, ×2 si hay *staging*) | M | B | D-10; escala a cero no aplicable al worker; se revisan precios vigentes en Railway antes de contratar (no se asumen cifras) | Fase 7 |
+| R-18 | **Uso real insuficiente** (la secretaria no adopta la herramienta) | M | Alto | Entregas verticales usables desde Fase 4; contenido en español claro; estados vacíos guiados; prueba con la persona real tras Fase 4 | Fase 4+ |
+| R-19 | **Cumplimiento de datos personales** (Ley 1581 de 2012 en Colombia; habeas data) | M | M | Minimización; política de retención/exportación/eliminación por iglesia; aviso de privacidad; consentimiento para datos de familia pastoral. *No es asesoría legal: validar con la iglesia/asesor* | Fase 7 |
+| R-20 | **Sesiones robadas / fuerza bruta** | M | Alto | Tokens de 256 bits con hash en BD, expiración, rotación al login, revocación, límite de intentos, cabeceras CSP/HSTS | Fase 2 |
+| R-21 | **Rendimiento de RLS** (políticas con funciones) | B | B | `STABLE` + índices que empiezan por `organization_id`; volumen pequeño; medir en Fase 7 | Fase 7 |

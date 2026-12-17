@@ -1,0 +1,23 @@
+# ADR-0006 — Argon2id y recuperación de contraseña
+
+**Estado:** Propuesto *(prompt: Argon2id)*
+
+## Decisión
+- **Argon2id** con `argon2-cffi`; parámetros iniciales según la guía vigente de OWASP, calibrados en Fase 2 sobre el tamaño
+  de contenedor de Railway; **rehash transparente** al iniciar sesión si cambian los parámetros.
+- Política de contraseña: longitud mínima 12, sin reglas de composición arbitrarias, bloqueo de contraseñas triviales
+  (lista corta). Sin expiración periódica forzada.
+- **Recuperación:** token de 256 bits de un solo uso, solo su hash en BD, caducidad corta, respuesta idéntica exista o no el
+  correo, invalida todas las sesiones al completarse, auditoría del evento.
+- **Fuerza bruta:** contador por (correo, IP) en PostgreSQL con retardo/bloqueo temporal; mensajes uniformes; tiempo de
+  respuesta equivalente cuando el usuario no existe (hash ficticio).
+- Las contraseñas nunca se registran en logs ni en auditoría.
+
+## Alternativas
+- *bcrypt*: aceptable según el DOCX, pero el prompt exige Argon2id.
+- *SSO/OAuth*: fuera del MVP.
+- *2FA*: valioso (P2); el modelo de sesión lo admite después.
+
+## Consecuencias
+Depende de un canal de correo operativo (decisión D-01). Con memoria alta de Argon2id hay que dimensionar el contenedor
+y limitar la concurrencia de hashes.
