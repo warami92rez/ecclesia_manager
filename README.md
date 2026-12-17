@@ -17,6 +17,8 @@ secretaría, actas y recordatorios de una iglesia local, diseñada desde el inic
 | 6. Actas y notificaciones | No iniciada |
 | 7. Pruebas y despliegue | No iniciada |
 
+**Despliegue de pruebas:** ver [docs/runbooks/despliegue-railway.md](docs/runbooks/despliegue-railway.md).
+
 La Fase 3 añade la interfaz (menú, panel de inicio, mi cuenta). La Fase 2 añadió iglesias (tenants) con aislamiento por RLS, inicio de sesión, restablecimiento asistido de contraseña, permisos por rol
 y auditoría base. Todavía **no hay funcionalidades de negocio** (calendario, tareas, etc.): llegan desde la Fase 4.
 El alta de una iglesia y su administrador se hace por línea de comandos (ver [runbook](docs/runbooks/desarrollo-local.md)).
