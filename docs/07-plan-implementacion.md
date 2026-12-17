@@ -14,7 +14,7 @@ relativo (S/M/L/XL) y depende de su disponibilidad para aprobar y de las respues
 | 3 | Interfaz y dashboard | M | E-03 | Layout responsive, sidebar de 10 ítems, dashboard con datos reales (o vacíos honestos) |
 | 4 | Calendario, familia pastoral y tareas | XL | E-04, E-05, E-06, núcleo E-11 | Vertical: evento recurrente → recordatorio → bandeja; Kanban; pastoral con permisos |
 | 5 | Proyectos, finanzas y secretaría | L | E-07, E-08, E-09, E-12 | Obligaciones con pagos parciales y saldos correctos; facturas; documentos con acceso seguro |
-| 6 | Actas y notificaciones | M | E-10, E-11, E-13 | Acuerdo→tarea; worker con correo, reintentos e idempotencia; configuración |
+| 6 | Actas y notificaciones | M | E-10, E-11, E-13 | Acuerdo→tarea; worker (solo bandeja in-app; correo deshabilitado), reintentos e idempotencia; configuración |
 | 7 | Pruebas y despliegue | L | E-14 | Staging en Railway desde cero; E2E; revisión de seguridad; backup restaurado |
 
 ### Ajuste de secuencia que recomiendo (requiere su aprobación)
