@@ -14,7 +14,10 @@ PUBLIC_ROUTES = {
 }
 
 # Rutas autenticadas que además exigen un permiso concreto (iglesia activa + rol).
-PERMISSION_ROUTES = {("POST", "/api/v1/users/{user_id}/password-reset")}
+PERMISSION_ROUTES = {
+    ("POST", "/api/v1/users/{user_id}/password-reset"),
+    ("GET", "/api/v1/dashboard/summary"),
+}
 
 
 def _routes(client: TestClient) -> list[tuple[str, str]]:
@@ -36,7 +39,7 @@ def test_the_api_exposes_the_expected_routes(client: TestClient) -> None:
     routes = _routes(client)
     assert set(routes) >= PUBLIC_ROUTES
     assert set(routes) >= PERMISSION_ROUTES
-    assert len(routes) >= 11
+    assert len(routes) >= 12
 
 
 def test_every_non_public_route_returns_401_without_a_session(client: TestClient) -> None:
