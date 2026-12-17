@@ -32,8 +32,14 @@ describe("problemMessage", () => {
     );
   });
 
+  it("traduce los códigos de permisos y sesión", () => {
+    expect(problemMessage({ code: "forbidden" })).toMatch(/No tiene permiso/);
+    expect(problemMessage({ code: "wrong_current_password" })).toMatch(/contraseña actual/);
+    expect(problemMessage({ code: "internal_error", detail: "traza" })).not.toContain("traza");
+  });
+
   it("no muestra detalles arbitrarios del servidor ni errores desconocidos", () => {
-    const msg = problemMessage({ code: "internal_error", detail: "traza secreta" });
+    const msg = problemMessage({ code: "codigo_desconocido", detail: "traza secreta" });
     expect(msg).not.toContain("traza");
     expect(problemMessage(undefined)).toBe(msg);
     expect(problemMessage(new Error("network"))).toBe(msg);

@@ -26,6 +26,7 @@ from app.schemas.auth import (
     MeResponse,
     OrganizationOut,
     ResetPasswordRequest,
+    RevokedSessionsOut,
     SelectOrganizationRequest,
     SessionOut,
     UserOut,
@@ -192,15 +193,15 @@ def list_sessions(
 
 @router.post(
     "/sessions/revoke-others",
-    response_model=dict[str, int],
+    response_model=RevokedSessionsOut,
     responses=_ERRORS,
     summary="Cerrar mis otras sesiones",
 )
 def revoke_other_sessions(
     ctx: Annotated[AuthContext, Depends(get_auth_context)],
     service: Annotated[AuthService, Depends(get_auth_service)],
-) -> dict[str, int]:
-    return {"revoked": service.revoke_other_sessions(ctx)}
+) -> RevokedSessionsOut:
+    return RevokedSessionsOut(revoked=service.revoke_other_sessions(ctx))
 
 
 @router.delete(

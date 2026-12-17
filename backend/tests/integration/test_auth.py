@@ -322,6 +322,18 @@ def test_revoked_membership_or_suspended_org_removes_active_organization(
 
 
 # ------------------------------------------------------------------ sesiones
+def test_session_list_is_capped_and_keeps_the_current_session(
+    client: TestClient, seed: Seeder
+) -> None:
+    user = seed.member(seed.org())
+    for _ in range(54):  # muchos inicios de sesión previos, todos vigentes
+        login(TestClient(client.app), user)
+    login(client, user)
+    sessions = client.get("/api/v1/auth/sessions").json()
+    assert len(sessions) == 50
+    assert sum(s["current"] for s in sessions) == 1
+
+
 def test_list_and_revoke_own_sessions_only(client: TestClient, seed: Seeder) -> None:
     org = seed.org()
     mine, other = seed.member(org), seed.member(org)

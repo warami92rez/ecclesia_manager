@@ -325,11 +325,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "integer"
-                  },
-                  "type": "object",
-                  "title": "Response Revoke Other Sessions Api V1 Auth Sessions Revoke Others Post"
+                  "$ref": "#/components/schemas/RevokedSessionsOut"
                 }
               }
             }
@@ -583,6 +579,47 @@
           }
         }
       }
+    },
+    "/api/v1/dashboard/summary": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Resumen del panel de inicio de la iglesia activa",
+        "operationId": "dashboard_summary_api_v1_dashboard_summary_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -612,6 +649,123 @@
           "new_password"
         ],
         "title": "ChangePasswordRequest"
+      },
+      "DashboardItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "href": {
+            "type": "string",
+            "pattern": "^/[^/]",
+            "title": "Href"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "detail",
+          "date",
+          "href"
+        ],
+        "title": "DashboardItem"
+      },
+      "DashboardSummary": {
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "description": "Zona horaria de la iglesia (IANA)."
+          },
+          "widgets": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardWidget"
+            },
+            "type": "array",
+            "title": "Widgets",
+            "description": "Solo los widgets que el rol del usuario puede ver, en orden de presentación."
+          }
+        },
+        "type": "object",
+        "required": [
+          "generated_at",
+          "timezone",
+          "widgets"
+        ],
+        "title": "DashboardSummary"
+      },
+      "DashboardWidget": {
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/WidgetKey"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "unavailable",
+              "empty",
+              "ready"
+            ],
+            "title": "State",
+            "description": "unavailable: el módulo que alimenta este widget aún no existe (no se inventan cifras); empty: el módulo existe pero no hay registros; ready: hay registros."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count",
+            "description": "Total de registros que cumplen el criterio del widget."
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardItem"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "state",
+          "count",
+          "items"
+        ],
+        "title": "DashboardWidget"
       },
       "HTTPValidationError": {
         "properties": {
@@ -924,6 +1078,21 @@
         "title": "ResetTokenOut",
         "description": "El token se muestra UNA vez; entréguelo en persona o por un canal privado."
       },
+      "RevokedSessionsOut": {
+        "properties": {
+          "revoked": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Revoked",
+            "description": "Cantidad de sesiones cerradas."
+          }
+        },
+        "type": "object",
+        "required": [
+          "revoked"
+        ],
+        "title": "RevokedSessionsOut"
+      },
       "SelectOrganizationRequest": {
         "properties": {
           "membership_id": {
@@ -1093,6 +1262,19 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WidgetKey": {
+        "type": "string",
+        "enum": [
+          "upcoming_events",
+          "special_dates",
+          "tasks",
+          "projects",
+          "due_commitments",
+          "pending_utilities",
+          "recent_activity"
+        ],
+        "title": "WidgetKey"
       }
     }
   }

@@ -52,6 +52,8 @@ export function useSelectOrganization() {
     },
     onSuccess: (me) => {
       setCsrfToken(me.csrf_token);
+      // Los datos en caché pertenecen a la iglesia anterior: se descartan para no mostrarlos en la nueva.
+      queryClient.clear();
       queryClient.setQueryData(SESSION_KEY, me);
     },
   });

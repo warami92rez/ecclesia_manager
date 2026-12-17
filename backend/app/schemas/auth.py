@@ -71,6 +71,10 @@ class SessionOut(BaseModel):
     current: bool
 
 
+class RevokedSessionsOut(BaseModel):
+    revoked: int = Field(ge=0, description="Cantidad de sesiones cerradas.")
+
+
 class ResetTokenOut(BaseModel):
     """El token se muestra UNA vez; entréguelo en persona o por un canal privado."""
 

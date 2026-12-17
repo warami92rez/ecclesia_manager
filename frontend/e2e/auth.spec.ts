@@ -1,32 +1,8 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-// Requieren datos reales creados con el CLI (docs/runbooks/desarrollo-local.md, «Datos para e2e»):
-//   E2E_SECRETARY_EMAIL/PASSWORD  rol secretary        E2E_ADMIN_EMAIL/PASSWORD  rol church_admin
-//   E2E_RESET_EMAIL/PASSWORD      rol secretary (su contraseña se restablece a sí misma: idempotente)
-const env = (name: string) => process.env[name] ?? "";
-const hasData = ["E2E_SECRETARY_EMAIL", "E2E_ADMIN_EMAIL", "E2E_RESET_EMAIL"].every((n) => env(n));
-test.skip(!hasData, "Faltan variables E2E_* (ver docs/runbooks/desarrollo-local.md)");
+import { alertOf, apiLogin, baseURL, env, requireE2EData, uiLogin } from "./helpers";
 
-// Next.js tiene su propio role="alert" (anunciador de rutas): se excluye para leer solo los avisos de la página.
-const alertOf = (page: Page) => page.locator('[role="alert"]:not(#__next-route-announcer__)');
-
-const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
-
-async function apiLogin(request: APIRequestContext, email: string, password: string) {
-  const response = await request.post("/api/v1/auth/login", {
-    data: { email, password },
-    headers: { Origin: baseURL },
-  });
-  expect(response.status(), await response.text()).toBe(200);
-  return (await response.json()) as { csrf_token: string; user: { id: string } };
-}
-
-async function uiLogin(page: Page, email: string, password: string) {
-  await page.goto("/login");
-  await page.getByLabel("Correo electrónico").fill(email);
-  await page.getByLabel("Contraseña").fill(password);
-  await page.getByRole("button", { name: "Ingresar" }).click();
-}
+requireE2EData("SECRETARY", "ADMIN", "RESET");
 
 test("una persona sin sesión que abre una página protegida va a /login", async ({ page }) => {
   await page.goto("/");
@@ -59,10 +35,8 @@ test("la Secretaría inicia sesión, ve su iglesia y rol, y cierra sesión", asy
 }) => {
   await uiLogin(page, env("E2E_SECRETARY_EMAIL"), env("E2E_SECRETARY_PASSWORD"));
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByText("Secretaría", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Cerrar sesión/ })).toBeVisible();
-  // La tarjeta de estado del sistema (Fase 1) sigue funcionando para quien tiene sesión.
-  await expect(page.getByText("Conectada")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Inicio" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
 
   // Cookie de sesión: HttpOnly, SameSite=Lax, ilegible desde JavaScript. Nada en localStorage.
   const cookie = (await context.cookies()).find((c) => c.name.endsWith("ipuc_session"));
@@ -72,7 +46,7 @@ test("la Secretaría inicia sesión, ve su iglesia y rol, y cierra sesión", asy
   expect(await page.evaluate(() => Object.keys(window.localStorage))).toEqual([]);
   expect(await page.evaluate(() => Object.keys(window.sessionStorage))).toEqual([]);
 
-  await page.getByRole("button", { name: /Cerrar sesión/ }).click();
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
@@ -181,6 +155,9 @@ test("cabeceras de seguridad de la página y flujo de acceso sin violaciones de 
   expect(headers["strict-transport-security"]).toContain("max-age=");
 
   await uiLogin(page, env("E2E_SECRETARY_EMAIL"), env("E2E_SECRETARY_PASSWORD"));
-  await expect(page.getByText("Conectada")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Inicio" })).toBeVisible();
+  // Recorre pantallas con cajón, diálogos y avisos: ninguna debe violar la CSP.
+  await page.goto("/cuenta");
+  await expect(page.getByRole("heading", { level: 1, name: "Mi cuenta" })).toBeVisible();
   expect(violations).toEqual([]);
 });

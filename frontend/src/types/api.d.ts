@@ -225,6 +225,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resumen del panel de inicio de la iglesia activa */
+        get: operations["dashboard_summary_api_v1_dashboard_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -241,6 +258,54 @@ export interface components {
              * Format: password
              */
             new_password: string;
+        };
+        /** DashboardItem */
+        DashboardItem: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Detail */
+            detail: string | null;
+            /** Date */
+            date: string | null;
+            /** Href */
+            href: string;
+        };
+        /** DashboardSummary */
+        DashboardSummary: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /**
+             * Timezone
+             * @description Zona horaria de la iglesia (IANA).
+             */
+            timezone: string;
+            /**
+             * Widgets
+             * @description Solo los widgets que el rol del usuario puede ver, en orden de presentación.
+             */
+            widgets: components["schemas"]["DashboardWidget"][];
+        };
+        /** DashboardWidget */
+        DashboardWidget: {
+            key: components["schemas"]["WidgetKey"];
+            /**
+             * State
+             * @description unavailable: el módulo que alimenta este widget aún no existe (no se inventan cifras); empty: el módulo existe pero no hay registros; ready: hay registros.
+             * @enum {string}
+             */
+            state: "unavailable" | "empty" | "ready";
+            /**
+             * Count
+             * @description Total de registros que cumplen el criterio del widget.
+             */
+            count: number;
+            /** Items */
+            items: components["schemas"]["DashboardItem"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -380,6 +445,14 @@ export interface components {
             /** Expires At */
             expires_at: string;
         };
+        /** RevokedSessionsOut */
+        RevokedSessionsOut: {
+            /**
+             * Revoked
+             * @description Cantidad de sesiones cerradas.
+             */
+            revoked: number;
+        };
         /** SelectOrganizationRequest */
         SelectOrganizationRequest: {
             /**
@@ -456,6 +529,11 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /**
+         * WidgetKey
+         * @enum {string}
+         */
+        WidgetKey: "upcoming_events" | "special_dates" | "tasks" | "projects" | "due_commitments" | "pending_utilities" | "recent_activity";
     };
     responses: never;
     parameters: never;
@@ -755,9 +833,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: number;
-                    };
+                    "application/json": components["schemas"]["RevokedSessionsOut"];
                 };
             };
             /** @description No autenticado */
@@ -970,6 +1046,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dashboard_summary_api_v1_dashboard_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardSummary"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
         };

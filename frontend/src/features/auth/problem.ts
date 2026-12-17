@@ -8,6 +8,13 @@ const MESSAGES: Record<string, string> = {
   csrf_origin_mismatch: "No se pudo verificar la solicitud. Recargue la página e intente de nuevo.",
   csrf_token_invalid: "Su sesión cambió. Recargue la página e intente de nuevo.",
   organization_forbidden: "No pertenece a esa iglesia.",
+  forbidden: "No tiene permiso para realizar esta acción.",
+  organization_required: "Elija una iglesia para continuar.",
+  not_authenticated: "Su sesión terminó. Inicie sesión de nuevo.",
+  not_found: "No se encontró lo que buscaba. Puede que ya no exista.",
+  wrong_current_password: "La contraseña actual no es correcta.",
+  validation_error: "Revise los datos del formulario.",
+  internal_error: "Ocurrió un problema en el servidor. Intente de nuevo en unos minutos.",
 };
 
 const FALLBACK = "No fue posible completar la acción. Intente de nuevo en unos minutos.";

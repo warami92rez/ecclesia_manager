@@ -4,7 +4,7 @@ import datetime as dt
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class WidgetKey(StrEnum):
@@ -18,6 +18,9 @@ class WidgetKey(StrEnum):
 
 
 class DashboardItem(BaseModel):
+    # Las respuestas siempre incluyen todos los campos: el contrato los declara obligatorios.
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     """Una fila de un widget. ``href`` es una ruta interna de la aplicación (nunca una URL externa)."""
 
     id: str
@@ -28,6 +31,8 @@ class DashboardItem(BaseModel):
 
 
 class DashboardWidget(BaseModel):
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     key: WidgetKey
     state: Literal["unavailable", "empty", "ready"] = Field(
         description=(

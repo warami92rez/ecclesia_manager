@@ -26,3 +26,22 @@ export const resetPasswordSchema = z
     path: ["confirmPassword"],
   });
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Escriba su contraseña actual").max(MAX_PASSWORD_LENGTH),
+    newPassword: z
+      .string()
+      .min(MIN_PASSWORD_LENGTH, `Debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`)
+      .max(MAX_PASSWORD_LENGTH, `No puede superar ${MAX_PASSWORD_LENGTH} caracteres`),
+    confirmPassword: z.string().min(1, "Repita la nueva contraseña"),
+  })
+  .refine((v) => v.newPassword === v.confirmPassword, {
+    message: "Las contraseñas no coinciden",
+    path: ["confirmPassword"],
+  })
+  .refine((v) => v.newPassword !== v.currentPassword, {
+    message: "La nueva contraseña debe ser distinta de la actual",
+    path: ["newPassword"],
+  });
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;

@@ -11,6 +11,10 @@ from sqlalchemy.orm import Session
 
 from app.models import LoginAttempt, Membership, Organization, User, UserSession
 
+# Tope de la lista «mis sesiones»: la pantalla de cuenta no debe cargar cientos de filas. La sesión actual
+# (la más recientemente vista) siempre entra; las demás se cierran con «cerrar las otras sesiones».
+MAX_LISTED_SESSIONS = 50
+
 
 @dataclass(frozen=True)
 class Credentials:
@@ -231,7 +235,8 @@ class AuthRepository:
                     UserSession.expires_at > func.now(),
                     UserSession.last_seen_at > func.now() - idle,
                 )
-                .order_by(UserSession.created_at.desc())
+                .order_by(UserSession.last_seen_at.desc())
+                .limit(MAX_LISTED_SESSIONS)
             )
         )
 
