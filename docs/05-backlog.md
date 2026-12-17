@@ -31,7 +31,9 @@ Una historia está terminada solo si cumple **todo**:
 | F-06 | Tooling de calidad: Ruff, MyPy, pytest, ESLint, Prettier, Vitest, Playwright | Comandos documentados; CI en GitHub Actions verde | P0 | M |
 | F-07 | **Spike de compatibilidad de versiones** | Lockfiles creados; se confirma TypeScript 6.0.x con typescript-eslint/eslint-config-next; FullCalendar 7 + React 19 renderiza mes/semana/lista; rewrite de Next transmite cookies y cuerpos de hasta el límite de subida | P0 | S |
 
-## E-02 · Multi-tenancy y autenticación (Fase 2)
+## E-02 · Multi-tenancy y autenticación (Fase 2) — ✅ entregada, ver [informe](10-fase-2-multitenancy-auth.md)
+
+> Notas de entrega: T-04 entrega CSP v1 (`unsafe-inline`; *nonce* en Fase 7); T-06 sin UI (Fase 3); T-09 es el marco base y se amplía con cada módulo; T-11 sin endpoint de consulta todavía.
 
 | ID | Historia | Criterios de aceptación | Prio | Tam. |
 |----|----------|------------------------|:----:|:----:|

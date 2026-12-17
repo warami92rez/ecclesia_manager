@@ -1,6 +1,6 @@
 # ADR-0007 — RBAC en backend y `platform_admin` como atributo de usuario
 
-**Estado:** Propuesto
+**Estado:** Implementado en la Fase 2
 
 ## Contexto
 El prompt lista siete roles. Seis tienen sentido **dentro** de una iglesia; `platform_admin` opera sobre la plataforma
@@ -24,3 +24,12 @@ y el DOCX exige que no consulte contenido privado salvo procedimiento autorizado
 
 ## Consecuencias
 Añadir un rol o permiso es un cambio de código con pruebas (matriz rol × endpoint generada y verificada en CI).
+
+## Implementación (Fase 2)
+- `core/permissions.py` (`Role`, `Permission`, `ROLE_PERMISSIONS`) y la dependencia `require_permission(...)`: `401` sin sesión,
+  `403 organization_required` sin organización activa, `403 forbidden` sin permiso.
+- Según D-03, `secretary` tiene `pastoral:read/write`; solo `church_admin` tiene `users:manage`, `audit:read` y `settings:write`;
+  `deacon` solo `tasks:read_own`/`tasks:update_own`.
+- `platform_admin` es `users.is_platform_admin`; **sin endpoints** en el MVP (solo CLI) y no omite RLS.
+- Prueba de arquitectura: enumera todas las rutas desde OpenAPI y falla si alguna (salvo las públicas declaradas) no exige sesión.
+- Pendiente (Fase 6): invariante «≥ 1 `church_admin` activo» al gestionar membresías (aún no hay endpoints para cambiar roles).

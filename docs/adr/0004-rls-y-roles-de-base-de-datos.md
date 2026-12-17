@@ -1,6 +1,6 @@
 # ADR-0004 — RLS, roles de base de datos y contexto por transacción
 
-**Estado:** Propuesto *(prompt)*
+**Estado:** Implementado en la Fase 2 *(prompt + ajustes descritos abajo)*
 
 ## Contexto
 El filtrado en la aplicación puede fallar. PostgreSQL Row-Level Security añade una barrera independiente, **solo si** el
@@ -34,3 +34,21 @@ un usuario superusuario.
 - (+) Un error de código no basta para filtrar datos entre iglesias.
 - (−) Más complejidad en migraciones (políticas a mano) y en pruebas (requieren PostgreSQL real y rol sin privilegios).
 - (−) Cada transacción emite 1–2 `set_config` adicionales (coste despreciable).
+
+## Implementación (Fase 2)
+- **Cuarto rol `ipuc_definer`** (`NOLOGIN`, `BYPASSRLS`), creado por `provision_roles.sql`; es **dueño de las funciones
+  `SECURITY DEFINER`** para que puedan leer las tablas globales sin que ni la API ni el worker tengan `BYPASSRLS`.
+  `ipuc_owner` es miembro de `ipuc_definer` para poder crearlas en las migraciones. Nunca se usa para conectar.
+- **Funciones** (`search_path` fijado, `EXECUTE` revocado a `PUBLIC`): `auth_lookup_user`, `auth_resolve_session`,
+  `auth_consume_reset_token` y `admin_create_reset_token` (API; esta última exige `church_admin` en la organización activa y
+  que el destino pertenezca a ella, y falla con `42501` si no), `list_active_organizations` y `purge_auth_data` (worker),
+  `platform_find_organization` (CLI/owner).
+- **Mínimo privilegio por tabla:** `ipuc_app`/`ipuc_worker` solo `SELECT` en `organizations` y `memberships`; `users`:
+  `SELECT` + `UPDATE(password_hash, last_login_at)`; `user_sessions`: `SELECT`, `INSERT`, `UPDATE(last_seen_at, revoked_at,
+  active_membership_id)`; `password_reset_tokens`: sin acceso directo; `login_attempts`: `SELECT`, `INSERT`; `audit_logs`: solo
+  `SELECT` e `INSERT` (append-only). Una FK compuesta `(user_id, active_membership_id) → memberships(user_id, id)` impide que
+  una sesión apunte a la membresía de otro usuario.
+- **Pruebas:** `tests/security/` verifica con `ipuc_app` real el aislamiento, las políticas, las FK compuestas y los
+  privilegios, y que `ipuc_definer` es `NOLOGIN` y el único dueño de las funciones.
+- **Riesgo asumido (R-23):** `ipuc_definer` ignora RLS; se limita por diseño a funciones pequeñas y revisadas.
+- Railway: el superusuario `postgres` por defecto **no** debe usarse en la aplicación (ver R-02).

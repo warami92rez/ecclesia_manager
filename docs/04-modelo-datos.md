@@ -152,15 +152,14 @@ Regla de servicio: toda iglesia activa conserva ≥ 1 `church_admin` activo.
 |---------|------|---------------|
 | user_id | uuid | FK `users` ON DELETE CASCADE |
 | token_hash | bytea | NOT NULL UNIQUE (SHA-256 del token; el token solo existe en la cookie) |
-| active_membership_id | uuid | NULL, FK `memberships(id)`; define la organización activa |
-| csrf_secret_hash | bytea | NOT NULL |
+| active_membership_id | uuid | NULL, FK compuesta `(user_id, active_membership_id) → memberships(user_id, id)`; define la organización activa |
 | ip | inet | NULL |
 | user_agent | text | NULL (truncado) |
 | created_at, last_seen_at, expires_at | tstz | NOT NULL |
 | revoked_at | tstz | NULL |
 Índices: `(user_id) WHERE revoked_at IS NULL`, `(expires_at)` (limpieza).
 
-**password_reset_tokens**: `user_id` FK CASCADE · `token_hash bytea UNIQUE` · `expires_at tstz` · `used_at tstz NULL` · `created_at`. Índice `(user_id, created_at)`.
+**password_reset_tokens**: `user_id` FK CASCADE · `created_by_user_id` (quién generó el enlace asistido) · `token_hash bytea UNIQUE` · `expires_at tstz` · `used_at tstz NULL` · `created_at`. Índice `(user_id, created_at)`.
 
 **login_attempts**: `identifier_hash bytea` (hash del correo) · `ip inet` · `succeeded boolean` · `attempted_at tstz`. Índice `(identifier_hash, attempted_at)`, `(ip, attempted_at)`; limpieza periódica por el worker.
 
@@ -396,7 +395,7 @@ Restricciones: `UNIQUE (notification_id, channel)`. Índice parcial `(next_attem
 ### 4.4.12 Auditoría
 
 **audit_logs** *(append-only)*
-`organization_id uuid NULL` (NULL = evento de plataforma) · `actor_user_id uuid NULL` (NULL = sistema/worker) · `action text NOT NULL` (p. ej. `payment.created`, `payment.voided`, `membership.role_changed`, `document.downloaded`, `pastoral.viewed`) ·
+`organization_id uuid NOT NULL` *(implementado así en la Fase 2; los eventos de plataforma van en la bitácora de la CLI/logs hasta que haga falta otra cosa)* · `actor_user_id uuid NULL` (NULL = sistema/worker) · `action text NOT NULL` (p. ej. `payment.created`, `payment.voided`, `membership.role_changed`, `document.downloaded`, `pastoral.viewed`) ·
 `entity_type text NOT NULL` · `entity_id uuid NULL` · `metadata jsonb NOT NULL DEFAULT '{}'` (cambios mínimos; **sin contraseñas, tokens ni contenido de actas**) · `ip inet NULL` · `request_id text NULL` · `created_at tstz`.
 Índices: `(organization_id, created_at DESC)`, `(organization_id, entity_type, entity_id)`.
 `REVOKE UPDATE, DELETE ON audit_logs FROM ipuc_app, ipuc_worker`. A diferencia del resto, sin FK a `users` por si se elimina una cuenta (se conserva el id).
@@ -429,3 +428,7 @@ Restricciones: `UNIQUE (notification_id, channel)`. Índice parcial `(next_attem
 | `documents (entity_type, entity_id)` | `document_links` tipada | Integridad referencial |
 | `payments` solo de obligaciones | Obligación o factura | Un solo cálculo de saldo para ambos |
 | `gen_random_uuid()` con `pgcrypto` | Sin extensión | Integrado desde PG 13 |
+| `user_sessions.csrf_secret_hash` | Eliminada (Fase 2): el token CSRF se deriva con HMAC del token de sesión | No hay secreto que almacenar (ADR-0005) |
+| `password_reset_tokens` sin autor | Añade `created_by_user_id` | Auditar el restablecimiento asistido (ADR-0006) |
+| `audit_logs.organization_id` nulo | `NOT NULL` | RLS simple por tenant; ver nota en §4.4.12 |
+| Sin rol de definidor | Rol `ipuc_definer` y funciones `SECURITY DEFINER` | Flujo previo al contexto de tenant sin `BYPASSRLS` en la aplicación (ADR-0004) |

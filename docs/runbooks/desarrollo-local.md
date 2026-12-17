@@ -27,7 +27,7 @@ infra/scripts/provision_db_roles.sh
 
 # 2. Backend
 cd backend
-cp .env.example .env            # complete las contraseñas
+cp .env.example .env            # complete las contraseñas y SECRET_KEY (>= 32 caracteres)
 uv sync
 uv run alembic upgrade head
 uv run uvicorn app.main:create_app --factory --reload --no-access-log
@@ -70,3 +70,39 @@ Tras cambiar endpoints o esquemas del backend:
 cd frontend && npm run gen:api     # actualiza openapi.json y src/types/api.d.ts; commitee ambos
 ```
 CI falla si el contrato commiteado no coincide con el backend.
+
+## Variables de autenticación (Fase 2)
+
+| Variable | Uso |
+|----------|-----|
+| `SECRET_KEY` | Obligatoria, ≥ 32 caracteres aleatorios, distinta por entorno. Firma el token CSRF. Genere una con `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+| `COOKIE_SECURE` | `false` **solo** en desarrollo por `http`; en producción `true` (cookie `__Host-`) |
+| `SESSION_IDLE_MINUTES`, `SESSION_ABSOLUTE_DAYS`, `RESET_TOKEN_MINUTES` | Caducidades (12 h, 7 días, 120 min por defecto) |
+| `LOGIN_MAX_FAILURES`, `LOGIN_IP_MAX_FAILURES`, `LOGIN_WINDOW_MINUTES` | Límite de intentos (5 y 30 por 15 min) |
+| `ARGON2_*` | Parámetros de Argon2id |
+| `EXTRA_ALLOWED_ORIGINS` | Orígenes adicionales aceptados por la comprobación CSRF (lista separada por comas) |
+
+> Si ya tenía roles de la Fase 1, **vuelva a ejecutar** `infra/scripts/provision_db_roles.sh`: la migración `0002` exige el
+> nuevo rol `ipuc_definer` y falla con un mensaje claro si no existe.
+
+## Alta de una iglesia y de usuarios (línea de comandos)
+
+No existe endpoint público de alta. Con `DATABASE_URL_OWNER` definido (rol `ipuc_owner`):
+
+```bash
+cd backend
+uv run python -m app.cli.admin create-organization --name "<nombre>" --short-name "<corto>" --city "<ciudad>" \
+  --admin-email <correo> --admin-name "<nombre del administrador>"      # pide la contraseña por terminal
+uv run python -m app.cli.admin create-user --org <slug> --email <correo> --name "<nombre>" --role secretary
+uv run python -m app.cli.admin reset-link --email <correo>              # imprime un enlace de un solo uso
+```
+
+La contraseña se solicita con `getpass` (o por entrada estándar con `--password-stdin`); nunca va en argumentos ni en logs.
+Entregue el enlace de restablecimiento en persona o por WhatsApp manualmente; caduca a los 120 minutos y es de un solo uso.
+
+## Datos para las pruebas e2e
+
+Las pruebas `e2e/auth.spec.ts` usan una iglesia de prueba **en una base de datos de desarrollo** (nunca en producción) y se
+omiten si faltan estas variables: `E2E_ADMIN_EMAIL/PASSWORD` (`church_admin`), `E2E_SECRETARY_EMAIL/PASSWORD` y
+`E2E_RESET_EMAIL/PASSWORD` (ambos `secretary`; el último restablece su propia contraseña). Créelos con los comandos de arriba
+(`create-organization` + dos `create-user`). Con el sistema arrancado: `npm run test:e2e`.

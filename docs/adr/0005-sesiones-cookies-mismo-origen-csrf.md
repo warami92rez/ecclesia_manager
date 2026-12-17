@@ -1,6 +1,6 @@
 # ADR-0005 — Sesiones server-side, cookies, mismo origen y CSRF
 
-**Estado:** Propuesto *(el prompt exige cookies HttpOnly/Secure/SameSite y prohíbe tokens en `localStorage`; el resto es propuesta)*
+**Estado:** Implementado en la Fase 2 *(el prompt exige cookies HttpOnly/Secure/SameSite y prohíbe tokens en `localStorage`; el resto, ver «Implementación»)*
 
 ## Contexto
 Frontend y backend serán servicios distintos de Railway con dominios distintos. Las cookies *cross-site* complican
@@ -38,3 +38,17 @@ Frontend y backend serán servicios distintos de Railway con dominios distintos.
 - (+) Revocación inmediata, sin secretos de firma que rotar, superficie XSS menor (cookie no legible por JS).
 - (−) Una consulta a BD por petición para resolver la sesión (aceptable; índice por `token_hash`).
 - (−) Dependencia del *rewrite* de Next.js: se valida en el *spike* (cookies, redirecciones, cuerpos grandes).
+
+## Implementación (Fase 2) y desviaciones del diseño inicial
+- **Cookie:** `__Host-ipuc_session` cuando `COOKIE_SECURE=true` (producción) y `ipuc_session` en desarrollo por `http`;
+  `HttpOnly`, `SameSite=Lax`, `Path=/`. Caducidad por inactividad (12 h) y absoluta (7 días), configurables.
+- **Token CSRF derivado, no almacenado:** `HMAC-SHA256(SECRET_KEY, "csrf:" + token_de_sesión)`. Se elimina la columna
+  `csrf_secret_hash` del diseño original: no hay nada que filtrar de la BD y el token queda ligado a la sesión. Rotar
+  `SECRET_KEY` invalida los tokens CSRF (el cliente los pide de nuevo con `GET /auth/me`).
+- **`Origin`** debe coincidir con `X-Forwarded-Host`/`Host` o con `EXTRA_ALLOWED_ORIGINS`; los `POST` públicos (login, reset)
+  también validan `Origin`.
+- **Cabeceras:** el backend añade `Cache-Control: no-store` y `X-Content-Type-Options: nosniff` a `/api/v1/`. El frontend (solo
+  en producción) emite **CSP v1** (`default-src 'self'`, `script-src 'self' 'unsafe-inline'`, `style-src 'self' 'unsafe-inline'`,
+  `img-src 'self' data: blob:`, `connect-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`,
+  `frame-ancestors 'none'`), `Strict-Transport-Security` (1 año, `includeSubDomains`) y `Permissions-Policy`.
+- **Pendiente (Fase 7):** CSP con *nonce* para retirar `'unsafe-inline'` (R-24); revisar HSTS `preload` solo con dominio propio.

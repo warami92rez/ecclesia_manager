@@ -1,7 +1,7 @@
 # 3. Estructura del repositorio
 
 Monorepo (ADR-0002). Los nombres de carpetas respetan la propuesta del prompt maestro.
-**Nada de esto existe todavía**; se creará en la Fase 1.
+Árbol **objetivo**: se crea por fases. Fases 1–2 entregadas (cimientos, identidad, autenticación); el resto, en las fases siguientes.
 
 ```
 ipuc-barrios-unidos/                 (este repositorio: warami92rez/ecclesia_manager)
@@ -45,7 +45,7 @@ ipuc-barrios-unidos/                 (este repositorio: warami92rez/ecclesia_man
 │   │   │   ├── permissions.py       # roles → permisos (única fuente de verdad)
 │   │   │   ├── clock.py             # reloj inyectable
 │   │   │   ├── logging.py  errors.py  middleware.py  storage.py  email.py   (storage/email: fases 5–6)
-│   │   ├── cli/                     # export_openapi.py (Fase 1); altas administrativas (Fase 2)
+│   │   ├── cli/                     # export_openapi.py (Fase 1); admin.py: alta de iglesia/usuario y enlaces de reset (Fase 2)
 │   │   ├── models/                  # SQLAlchemy 2.x, un archivo por dominio
 │   │   ├── schemas/                 # Pydantic v2: *Create, *Update, *Read
 │   │   ├── repositories/            # acceso a datos, un archivo por dominio

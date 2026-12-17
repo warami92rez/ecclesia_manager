@@ -8,10 +8,10 @@ Formato: *Contexto → Decisión → Alternativas → Consecuencias*. Estado: **
 | [0001](0001-monolito-modular.md) | Monolito modular con worker separado *(prompt)* | Propuesto |
 | [0002](0002-monorepo.md) | Monorepo | Propuesto |
 | [0003](0003-multitenancy-esquema-compartido.md) | Multi-tenancy: esquema compartido, `organization_id` y FKs compuestas *(prompt)* | Propuesto |
-| [0004](0004-rls-y-roles-de-base-de-datos.md) | RLS, roles de BD y contexto por transacción *(prompt)* | Propuesto |
-| [0005](0005-sesiones-cookies-mismo-origen-csrf.md) | Sesiones server-side, cookies, mismo origen y CSRF *(prompt parcial)* | Propuesto |
-| [0006](0006-argon2id-y-recuperacion-de-contrasena.md) | Argon2id y recuperación de contraseña *(prompt)* | Propuesto |
-| [0007](0007-rbac-y-platform-admin.md) | RBAC en backend y `platform_admin` como atributo de usuario | Propuesto |
+| [0004](0004-rls-y-roles-de-base-de-datos.md) | RLS, roles de BD y contexto por transacción *(prompt)* | Implementado (Fase 2) |
+| [0005](0005-sesiones-cookies-mismo-origen-csrf.md) | Sesiones server-side, cookies, mismo origen y CSRF *(prompt parcial)* | Implementado (Fase 2) |
+| [0006](0006-argon2id-y-recuperacion-de-contrasena.md) | Argon2id y recuperación de contraseña *(prompt)* | Implementado (Fase 2) |
+| [0007](0007-rbac-y-platform-admin.md) | RBAC en backend y `platform_admin` como atributo de usuario | Implementado (Fase 2) |
 | [0008](0008-sqlalchemy-sincrono.md) | SQLAlchemy 2 síncrono con psycopg 3 | Propuesto |
 | [0009](0009-fechas-zonas-horarias-recurrencia.md) | Fechas, zonas horarias y recurrencia | Propuesto |
 | [0010](0010-outbox-notificaciones-worker.md) | Notificaciones: outbox, idempotencia y worker *(prompt)* | Propuesto |
