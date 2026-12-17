@@ -40,6 +40,8 @@ class RequestContextMiddleware:
                 if REQUEST_ID_HEADER not in headers:
                     headers.append(REQUEST_ID_HEADER, request_id)
                 # Datos de la API (sesión, usuarios, auditoría…) nunca deben quedar en cachés compartidas.
+                if "x-content-type-options" not in headers:
+                    headers.append("X-Content-Type-Options", "nosniff")
                 if scope["path"].startswith("/api/v1/") and "cache-control" not in headers:
                     headers.append("Cache-Control", "no-store")
             await send(message)

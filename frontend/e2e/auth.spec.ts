@@ -162,3 +162,25 @@ test("el login es usable en móvil sin desbordes", async ({ page }) => {
   );
   expect(overflow).toBe(false);
 });
+
+test("cabeceras de seguridad de la página y flujo de acceso sin violaciones de CSP", async ({
+  page,
+}) => {
+  const violations: string[] = [];
+  page.on("console", (m) => {
+    if (m.text().includes("Content Security Policy")) violations.push(m.text());
+  });
+  const response = await page.goto("/login");
+  const headers = response!.headers();
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["referrer-policy"]).toBeTruthy();
+  // CSP y HSTS solo se envían en compilaciones de producción (como el servidor e2e).
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["content-security-policy"]).toContain("default-src 'self'");
+  expect(headers["strict-transport-security"]).toContain("max-age=");
+
+  await uiLogin(page, env("E2E_SECRETARY_EMAIL"), env("E2E_SECRETARY_PASSWORD"));
+  await expect(page.getByText("Conectada")).toBeVisible();
+  expect(violations).toEqual([]);
+});

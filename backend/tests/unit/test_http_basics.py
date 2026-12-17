@@ -62,3 +62,9 @@ def test_docs_can_be_disabled() -> None:
     with TestClient(create_app(settings)) as client:
         assert client.get("/api/v1/docs").status_code == 404
         assert client.get("/api/v1/openapi.json").status_code == 200
+
+
+def test_api_responses_are_nosniff_and_not_cacheable(client: TestClient) -> None:
+    response = client.get("/api/v1/nope")
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["cache-control"] == "no-store"
