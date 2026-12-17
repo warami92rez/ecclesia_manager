@@ -122,7 +122,7 @@ administrativo; el modelo ya lo soporta).
 ## 1.7 Supuestos
 
 1. Una persona de Secretaría opera el sistema; el volumen de datos es pequeño.
-2. La iglesia dispone (o dispondrá) de un dominio propio para correo saliente (SPF/DKIM). Ver D-01.
+2. La iglesia **no dispone por ahora** de un dominio propio (D-01): el correo saliente tendrá entregabilidad incierta y la recuperación de contraseña admite restablecimiento asistido.
 3. Moneda única COP por iglesia en el MVP; el campo `currency` existe por diseño pero no hay conversión.
 4. La UI está solo en español; no se construye infraestructura de i18n.
 5. Los datos históricos (proyectos, saldos, fechas) los aporta y **verifica** la iglesia; el sistema

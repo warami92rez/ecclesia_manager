@@ -11,6 +11,8 @@
   correo, invalida todas las sesiones al completarse, auditoría del evento.
 - **Fuerza bruta:** contador por (correo, IP) en PostgreSQL con retardo/bloqueo temporal; mensajes uniformes; tiempo de
   respuesta equivalente cuando el usuario no existe (hash ficticio).
+- **Restablecimiento asistido** (D-01: sin dominio propio por ahora): `church_admin` o la CLI de plataforma generan el mismo
+  tipo de token de un solo uso, que se entrega fuera de banda; queda auditado quién lo generó. No requiere correo.
 - Las contraseñas nunca se registran en logs ni en auditoría.
 
 ## Alternativas
@@ -19,5 +21,5 @@
 - *2FA*: valioso (P2); el modelo de sesión lo admite después.
 
 ## Consecuencias
-Depende de un canal de correo operativo (decisión D-01). Con memoria alta de Argon2id hay que dimensionar el contenedor
+El flujo por correo depende de un canal operativo (D-01: sin dominio, entregabilidad incierta), por eso existe el restablecimiento asistido. Con memoria alta de Argon2id hay que dimensionar el contenedor
 y limitar la concurrencia de hashes.
