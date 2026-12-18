@@ -6,7 +6,14 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-NotificationType = Literal["event_reminder", "special_date_reminder", "task_assigned", "task_due"]
+NotificationType = Literal[
+    "event_reminder",
+    "special_date_reminder",
+    "task_assigned",
+    "task_due",
+    "obligation_due",
+    "bill_due",
+]
 
 
 class NotificationOut(BaseModel):
@@ -16,7 +23,7 @@ class NotificationOut(BaseModel):
     type: NotificationType
     title: str
     body: str | None
-    entity_type: Literal["event", "special_date", "task"] | None
+    entity_type: Literal["event", "special_date", "task", "obligation", "bill"] | None
     entity_id: uuid.UUID | None
     read: bool
     created_at: dt.datetime

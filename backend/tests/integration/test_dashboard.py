@@ -68,7 +68,10 @@ IMPLEMENTED = {
     "upcoming_events",
     "special_dates",
     "tasks",
-}  # Fase 4; el resto llega en las fases 5 y 6
+    "projects",
+    "due_commitments",
+    "pending_utilities",
+}  # Fases 4 y 5; lo demás (actividad reciente) llega en la Fase 6
 
 
 def test_modules_that_do_not_exist_yet_never_invent_figures(

@@ -15,7 +15,7 @@ class LookupService:
         self._repo = LookupRepository(session)
         self._orgs = OrganizationRepository(session)
 
-    def categories(self, scope: Literal["event", "task"]) -> list[CategoryOut]:
+    def categories(self, scope: Literal["event", "task", "bill"]) -> list[CategoryOut]:
         return [
             CategoryOut(id=c.id, name=c.name, color=c.color) for c in self._repo.categories(scope)
         ]

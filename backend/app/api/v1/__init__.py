@@ -4,9 +4,12 @@ from app.api.v1 import (
     auth,
     calendar,
     dashboard,
+    finance,
     lookups,
     notifications,
     pastoral,
+    projects,
+    secretaria,
     system,
     tasks,
     users,
@@ -22,3 +25,6 @@ api_router.include_router(calendar.router)
 api_router.include_router(pastoral.router)
 api_router.include_router(tasks.router)
 api_router.include_router(notifications.router)
+api_router.include_router(projects.router)
+api_router.include_router(finance.router)
+api_router.include_router(secretaria.router)

@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     db_pool_timeout_seconds: float = Field(default=10.0, gt=0)
 
     worker_poll_interval_seconds: float = Field(default=60.0, gt=0)
+    # Cuántos días hacia adelante se generan las facturas de las series recurrentes (Secretaría, S-02).
+    bill_generation_horizon_days: int = Field(default=60, ge=1, le=366)
 
     # --- Autenticación (ADR-0005/0006) ---
     # Clave del servidor para derivar HMAC (identificador de intentos de login, token CSRF). >= 32 caracteres.

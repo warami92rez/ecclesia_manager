@@ -8,38 +8,12 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from tests.support import SeededOrg, Seeder, login, write_headers
+from tests.actors import Actor
+from tests.support import Seeder
 
 pytestmark = pytest.mark.db
 
 TASKS = "/api/v1/tasks"
-
-
-class Actor:
-    def __init__(self, client: TestClient, seed: Seeder, org: SeededOrg, role: str) -> None:
-        self.client = client
-        self.user = seed.member(org, role)
-        self.membership = uuid.UUID(
-            str(
-                seed.scalar(
-                    "SELECT id FROM memberships WHERE user_id = :u AND organization_id = :o",
-                    u=self.user.id,
-                    o=org.id,
-                )
-            )
-        )
-        self.activate()
-
-    def activate(self) -> None:
-        """Inicia sesión como esta persona (el cliente de pruebas guarda una sola sesión a la vez)."""
-        self.client.cookies.clear()
-        self.h = write_headers(login(self.client, self.user))
-
-    def post(self, url: str, body: Any = None) -> Any:
-        return self.client.post(url, json=body if body is not None else {}, headers=self.h)
-
-    def put(self, url: str, body: Any) -> Any:
-        return self.client.put(url, json=body, headers=self.h)
 
 
 class Ctx:

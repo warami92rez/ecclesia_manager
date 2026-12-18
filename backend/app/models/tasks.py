@@ -27,6 +27,7 @@ class Task(Base):
     observations: Mapped[str | None] = mapped_column(Text)
     category_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
     assignee_membership_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    project_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     starts_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
     due_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True))
     status: Mapped[str] = mapped_column(Text, server_default="pending")

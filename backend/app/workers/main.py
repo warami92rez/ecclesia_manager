@@ -18,13 +18,11 @@ from sqlalchemy import Engine, text
 from app.core.config import Settings, get_settings
 from app.core.db import UnsafeDatabaseRoleError, create_db_engine, fetch_database_role
 from app.core.logging import configure_logging, get_logger
-from app.workers.jobs import JOBS as JOB_REGISTRY
+from app.workers.jobs import build_jobs
 
 log = get_logger(__name__)
 
 Job = Callable[[Engine], None]
-# Trabajos periódicos (definidos en app.workers.jobs). Cada uno debe ser idempotente.
-JOBS: list[Job] = [*JOB_REGISTRY]
 
 
 def heartbeat(engine: Engine) -> None:
@@ -44,11 +42,12 @@ def run_worker(settings: Settings, stop: threading.Event, *, max_ticks: int | No
             raise UnsafeDatabaseRoleError(
                 f"El rol de BD '{role.name}' ignora RLS (superusuario o BYPASSRLS): no se arranca."
             )
-        log.info("worker.started", role=role.name, jobs=len(JOBS))
+        jobs: list[Job] = build_jobs(settings)  # app.workers.jobs; cada uno es idempotente
+        log.info("worker.started", role=role.name, jobs=len(jobs))
 
         ticks = 0
         while not stop.is_set():
-            for job in (heartbeat, *JOBS):
+            for job in (heartbeat, *jobs):
                 try:
                     job(engine)
                 except Exception:  # un trabajo fallido no debe tumbar el bucle

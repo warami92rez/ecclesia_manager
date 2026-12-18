@@ -28,7 +28,7 @@ def test_a_single_pass_reports_failing_jobs(
     def broken(_engine: object) -> None:
         raise RuntimeError("falla simulada")
 
-    monkeypatch.setattr("app.workers.main.JOBS", [broken])
+    monkeypatch.setattr("app.workers.main.build_jobs", lambda _settings: [broken])
     assert run_worker(settings, threading.Event(), max_ticks=1) == 1
 
 

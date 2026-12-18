@@ -29,6 +29,16 @@ PERMISSION_ROUTES = {
     ("GET", "/api/v1/categories"),
     ("GET", "/api/v1/members"),
     ("GET", "/api/v1/organization/settings"),
+    ("GET", "/api/v1/projects"),
+    ("POST", "/api/v1/projects/{project_id}/updates"),
+    ("GET", "/api/v1/finance/obligations"),
+    ("POST", "/api/v1/finance/obligations/{obligation_id}/payments"),
+    ("POST", "/api/v1/finance/obligations/{obligation_id}/payments/{payment_id}/void"),
+    ("GET", "/api/v1/finance/summary"),
+    ("GET", "/api/v1/secretaria/recurring-bills"),
+    ("GET", "/api/v1/secretaria/bills"),
+    ("POST", "/api/v1/secretaria/bills/{bill_id}/payments"),
+    ("POST", "/api/v1/secretaria/bills/{bill_id}/payments/{payment_id}/void"),
 }
 
 
@@ -51,7 +61,7 @@ def test_the_api_exposes_the_expected_routes(client: TestClient) -> None:
     routes = _routes(client)
     assert set(routes) >= PUBLIC_ROUTES
     assert set(routes) >= PERMISSION_ROUTES
-    assert len(routes) >= 35
+    assert len(routes) >= 55
 
 
 def test_every_non_public_route_returns_401_without_a_session(client: TestClient) -> None:

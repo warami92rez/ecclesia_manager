@@ -18,6 +18,7 @@ class TaskFilters:
     assignee_membership_id: uuid.UUID | None = None
     priority: str | None = None
     category_id: uuid.UUID | None = None
+    project_id: uuid.UUID | None = None
     due: str | None = None  # overdue | upcoming | none
     query: str | None = None
     only_assigned_to: uuid.UUID | None = None  # alcance de quien solo ve las suyas (tasks:read_own)
@@ -35,6 +36,8 @@ def _conditions(filters: TaskFilters, now: dt.datetime) -> list[ColumnElement[bo
         conditions.append(Task.priority == filters.priority)
     if filters.category_id is not None:
         conditions.append(Task.category_id == filters.category_id)
+    if filters.project_id is not None:
+        conditions.append(Task.project_id == filters.project_id)
     if filters.due == "overdue":
         conditions.append(Task.status.in_(OPEN_STATUSES))
         conditions.append(Task.due_at < now)

@@ -14,8 +14,13 @@ from app.services.common import not_found, require_org
 
 
 def _hidden_types(ctx: AuthContext) -> tuple[str, ...]:
-    """Los avisos pastorales solo los ve quien conserva ``pastoral:read`` (ADR-0018), aunque el rol haya cambiado."""
-    return () if Permission.PASTORAL_READ in ctx.permissions else ("special_date_reminder",)
+    """Cada aviso exige el permiso de su módulo hoy (ADR-0018 para lo pastoral), aunque el rol haya cambiado."""
+    needed = {
+        "special_date_reminder": Permission.PASTORAL_READ,
+        "obligation_due": Permission.FINANCE_READ,
+        "bill_due": Permission.SECRETARIA_READ,
+    }
+    return tuple(kind for kind, permission in needed.items() if permission not in ctx.permissions)
 
 
 class NotificationService:

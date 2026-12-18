@@ -22,7 +22,7 @@ _ERRORS: dict[int | str, dict[str, object]] = {401: {"model": Problem}, 403: {"m
     "/categories",
     response_model=list[CategoryOut],
     responses=_ERRORS,
-    summary="Categorías activas de eventos o de tareas",
+    summary="Categorías activas de eventos, tareas o facturas",
 )
 def list_categories(
     ctx: Annotated[
@@ -30,13 +30,13 @@ def list_categories(
         Depends(require_permission()),
     ],
     session: Annotated[Session, Depends(get_session)],
-    scope: Annotated[Literal["event", "task"], Query()],
+    scope: Annotated[Literal["event", "task", "bill"], Query()],
 ) -> list[CategoryOut]:
-    needed = (
-        {Permission.EVENTS_READ}
-        if scope == "event"
-        else {Permission.TASKS_READ, Permission.TASKS_READ_OWN}
-    )
+    needed = {
+        "event": {Permission.EVENTS_READ},
+        "task": {Permission.TASKS_READ, Permission.TASKS_READ_OWN},
+        "bill": {Permission.SECRETARIA_READ},
+    }[scope]
     if not needed & ctx.permissions:
         raise AppError(status_code=403, code="forbidden", title="Acceso denegado")
     return LookupService(session).categories(scope)
@@ -53,7 +53,12 @@ def list_members(
     session: Annotated[Session, Depends(get_session)],
 ) -> list[MemberOut]:
     # Quien puede asignar o ver responsables: eventos, tareas con escritura o lectura general.
-    needed = {Permission.EVENTS_READ, Permission.TASKS_READ, Permission.TASKS_WRITE}
+    needed = {
+        Permission.EVENTS_READ,
+        Permission.TASKS_READ,
+        Permission.TASKS_WRITE,
+        Permission.PROJECTS_READ,
+    }
     if not needed & ctx.permissions:
         raise AppError(status_code=403, code="forbidden", title="Acceso denegado")
     return LookupService(session).members()

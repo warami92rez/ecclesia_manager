@@ -13,8 +13,10 @@ from app.core.permissions import Permission
 from app.models import Task
 from app.repositories.lookups import LookupRepository
 from app.repositories.notifications import NotificationRepository
+from app.repositories.projects import ProjectRepository
 from app.repositories.tasks import OPEN_STATUSES, TaskFilters, TaskRepository
 from app.schemas.lookups import CategoryRef, MemberRef
+from app.schemas.projects import ProjectRef
 from app.schemas.tasks import STATUSES, TaskBoard, TaskBody, TaskOut, TaskPage, TaskStatus
 from app.services.audit import AuditService
 from app.services.calendar import Clock
@@ -40,6 +42,7 @@ class TaskService:
         self._tasks = TaskRepository(session)
         self._lookups = LookupRepository(session)
         self._notifications = NotificationRepository(session)
+        self._projects = ProjectRepository(session)
         self._audit = AuditService(session)
         self._now = now or utcnow
 
@@ -156,6 +159,10 @@ class TaskService:
             self._lookups.active_member(body.assignee_membership_id) is None
         ):
             invalid("invalid_assignee", "Responsable no válido", "Elija una persona de la iglesia.")
+        if body.project_id is not None:
+            project = self._projects.get(body.project_id)
+            if project is None or project.archived_at is not None:
+                invalid("invalid_project", "Proyecto no válido", "Elija un proyecto activo.")
 
     @staticmethod
     def _fields(body: TaskBody) -> dict[str, object]:
@@ -165,6 +172,7 @@ class TaskService:
             "observations": body.observations,
             "category_id": body.category_id,
             "assignee_membership_id": body.assignee_membership_id,
+            "project_id": body.project_id,
             "starts_at": body.starts_at,
             "due_at": body.due_at,
             "priority": body.priority,
@@ -191,11 +199,13 @@ class TaskService:
         names = self._lookups.member_names(
             {t.assignee_membership_id for t in tasks if t.assignee_membership_id}
         )
+        projects = self._projects.refs({t.project_id for t in tasks if t.project_id})
         now = self._now()
         outs: list[TaskOut] = []
         for task in tasks:
             category = categories[task.category_id]
             assignee = task.assignee_membership_id
+            project = projects.get(task.project_id) if task.project_id else None
             outs.append(
                 TaskOut(
                     id=task.id,
@@ -206,6 +216,7 @@ class TaskService:
                     assignee=MemberRef(id=assignee, full_name=names[assignee])
                     if assignee and assignee in names
                     else None,
+                    project=ProjectRef(id=project.id, name=project.name) if project else None,
                     starts_at=task.starts_at,
                     due_at=task.due_at,
                     status=task.status,

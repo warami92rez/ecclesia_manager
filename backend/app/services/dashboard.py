@@ -1,9 +1,9 @@
 """Resumen del panel de inicio.
 
 Cada widget declara el permiso que lo habilita y la función que lo calcula. Los módulos que ya existen (calendario,
-familia pastoral y tareas, Fase 4) consultan datos reales: ``empty`` si no hay registros, ``ready`` si los hay. Los
-que aún no existen devuelven ``unavailable`` (nunca cifras de relleno) y se sustituyen en las fases 5 y 6 sin tocar el
-contrato ni el frontend.
+familia pastoral y tareas de la Fase 4; proyectos, finanzas y Secretaría de la Fase 5) consultan datos reales:
+``empty`` si no hay registros, ``ready`` si los hay. Los que aún no existen devuelven ``unavailable`` (nunca cifras
+de relleno) y se sustituyen en la Fase 6 sin tocar el contrato ni el frontend.
 """
 
 import datetime as dt
@@ -19,13 +19,21 @@ from app.core.errors import AppError
 from app.core.permissions import Permission
 from app.repositories.organizations import OrganizationRepository
 from app.schemas.dashboard import DashboardItem, DashboardSummary, DashboardWidget, WidgetKey
+from app.services.bills import BillService
 from app.services.calendar import CalendarService
+from app.services.finance import FinanceService
 from app.services.pastoral import PastoralService
+from app.services.projects import ProjectService
 from app.services.tasks import TaskService
 
 UPCOMING_EVENT_DAYS = 14
 UPCOMING_SPECIAL_DAYS = 30
 MAX_ITEMS = 10
+DUE_WINDOW_DAYS = (
+    30  # compromisos y facturas: los vencidos y los que vencen en los próximos 30 días
+)
+
+_PROJECT_STATUS = {"planned": "Planeado", "active": "En curso", "on_hold": "En pausa"}
 
 
 @dataclass(frozen=True)
@@ -101,6 +109,65 @@ def _tasks(scope: Scope) -> DashboardWidget:
     return _widget(WidgetKey.TASKS, open_count, items).model_copy(update={"overdue_count": overdue})
 
 
+def _projects(scope: Scope) -> DashboardWidget:
+    projects, total = ProjectService(scope.session, lambda: scope.now).open_for_dashboard(
+        scope.ctx, MAX_ITEMS
+    )
+    items = [
+        DashboardItem(
+            id=str(p.id),
+            title=p.name,
+            detail=("Atrasado" if p.is_overdue else _PROJECT_STATUS.get(p.status, p.status)),
+            date=p.due_date,
+            href="/proyectos",
+        )
+        for p in projects
+    ]
+    overdue = sum(1 for p in projects if p.is_overdue)
+    return _widget(WidgetKey.PROJECTS, total, items).model_copy(update={"overdue_count": overdue})
+
+
+def _due_commitments(scope: Scope) -> DashboardWidget:
+    obligations, total, overdue = FinanceService(
+        scope.session, lambda: scope.now
+    ).due_for_dashboard(scope.ctx, DUE_WINDOW_DAYS, MAX_ITEMS)
+    # Sin importes en el tablero: la cifra y su contexto están en la pantalla de Finanzas.
+    items = [
+        DashboardItem(
+            id=str(o.id),
+            title=o.title,
+            detail="Vencida" if o.payment_status == "overdue" else o.counterparty,
+            date=o.due_date,
+            href="/finanzas",
+        )
+        for o in obligations
+    ]
+    return _widget(WidgetKey.DUE_COMMITMENTS, total, items).model_copy(
+        update={"overdue_count": overdue}
+    )
+
+
+def _pending_utilities(scope: Scope) -> DashboardWidget:
+    bills, total, overdue = BillService(scope.session, lambda: scope.now).due_for_dashboard(
+        scope.ctx, DUE_WINDOW_DAYS, MAX_ITEMS
+    )
+    items = [
+        DashboardItem(
+            id=str(b.id),
+            title=b.title,
+            detail="Vencida"
+            if b.payment_status == "overdue"
+            else ("Valor por confirmar" if b.amount_pending else b.category.name),
+            date=b.due_date,
+            href="/secretaria",
+        )
+        for b in bills
+    ]
+    return _widget(WidgetKey.PENDING_UTILITIES, total, items).model_copy(
+        update={"overdue_count": overdue}
+    )
+
+
 @dataclass(frozen=True)
 class WidgetSpec:
     key: WidgetKey
@@ -116,17 +183,9 @@ WIDGETS: tuple[WidgetSpec, ...] = (
     WidgetSpec(WidgetKey.UPCOMING_EVENTS, frozenset({P.EVENTS_READ}), _upcoming_events),
     WidgetSpec(WidgetKey.SPECIAL_DATES, frozenset({P.PASTORAL_READ}), _special_dates),
     WidgetSpec(WidgetKey.TASKS, frozenset({P.TASKS_READ, P.TASKS_READ_OWN}), _tasks),
-    WidgetSpec(WidgetKey.PROJECTS, frozenset({P.PROJECTS_READ}), _unavailable(WidgetKey.PROJECTS)),
-    WidgetSpec(
-        WidgetKey.DUE_COMMITMENTS,
-        frozenset({P.FINANCE_READ}),
-        _unavailable(WidgetKey.DUE_COMMITMENTS),
-    ),
-    WidgetSpec(
-        WidgetKey.PENDING_UTILITIES,
-        frozenset({P.SECRETARIA_READ}),
-        _unavailable(WidgetKey.PENDING_UTILITIES),
-    ),
+    WidgetSpec(WidgetKey.PROJECTS, frozenset({P.PROJECTS_READ}), _projects),
+    WidgetSpec(WidgetKey.DUE_COMMITMENTS, frozenset({P.FINANCE_READ}), _due_commitments),
+    WidgetSpec(WidgetKey.PENDING_UTILITIES, frozenset({P.SECRETARIA_READ}), _pending_utilities),
     WidgetSpec(
         WidgetKey.RECENT_ACTIVITY,
         frozenset({P.AUDIT_READ}),

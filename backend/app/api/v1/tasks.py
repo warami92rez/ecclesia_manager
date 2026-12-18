@@ -59,12 +59,14 @@ def _filters(
     category_id: uuid.UUID | None,
     due: DueFilter | None,
     q: str | None,
+    project_id: uuid.UUID | None = None,
 ) -> TaskFilters:
     return TaskFilters(
         statuses=tuple(status_ or ()),
         assignee_membership_id=assignee_id,
         priority=priority,
         category_id=category_id,
+        project_id=project_id,
         due=due,
         query=(q or "").strip() or None,
     )
@@ -82,13 +84,14 @@ def list_tasks(
     category_id: Annotated[uuid.UUID | None, Query()] = None,
     due: Annotated[DueFilter | None, Query()] = None,
     q: Annotated[str | None, Query(max_length=100)] = None,
+    project_id: Annotated[uuid.UUID | None, Query()] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> TaskPage:
     _viewer(ctx)
     return TaskService(session).listing(
         ctx,
-        _filters(status_, assignee_id, priority, category_id, due, q),
+        _filters(status_, assignee_id, priority, category_id, due, q, project_id),
         page=page,
         page_size=page_size,
     )
@@ -102,10 +105,11 @@ def task_board(
     priority: Annotated[TaskPriority | None, Query()] = None,
     category_id: Annotated[uuid.UUID | None, Query()] = None,
     q: Annotated[str | None, Query(max_length=100)] = None,
+    project_id: Annotated[uuid.UUID | None, Query()] = None,
 ) -> TaskBoard:
     _viewer(ctx)
     return TaskService(session).board(
-        ctx, _filters(None, assignee_id, priority, category_id, None, q)
+        ctx, _filters(None, assignee_id, priority, category_id, None, q, project_id)
     )
 
 

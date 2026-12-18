@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.schemas.lookups import CategoryRef, MemberRef
+from app.schemas.projects import ProjectRef
 
 TaskStatus = Literal["pending", "in_progress", "blocked", "completed", "cancelled"]
 TaskPriority = Literal["low", "normal", "high", "urgent"]
@@ -20,6 +21,7 @@ class TaskBody(BaseModel):
     observations: str | None = Field(default=None, max_length=4000)
     category_id: uuid.UUID
     assignee_membership_id: uuid.UUID | None = None
+    project_id: uuid.UUID | None = None
     starts_at: AwareDatetime | None = None
     due_at: AwareDatetime | None = None
     priority: TaskPriority = "normal"
@@ -51,6 +53,7 @@ class TaskOut(BaseModel):
     observations: str | None
     category: CategoryRef
     assignee: MemberRef | None
+    project: ProjectRef | None
     starts_at: dt.datetime | None
     due_at: dt.datetime | None
     status: TaskStatus
