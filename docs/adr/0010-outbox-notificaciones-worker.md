@@ -31,3 +31,6 @@
 ## Consecuencias
 (+) Reproducible y comprobable con reloj inyectable; (+) sin dependencias nuevas. (−) Consulta periódica de reglas por
 iglesia (volumen pequeño); si crece, se indexa por `next_fire_at` calculado.
+
+## Estado tras la Fase 4
+Implementado el núcleo: tabla `notifications` (bandeja in-app, `dedupe_key` único, `ON CONFLICT DO NOTHING`), worker con una pasada por iglesia en su propia transacción con contexto de tenant (RLS) y `--once`. **Sin** outbox de correo ni reintentos todavía (canal de correo diferido: D-01/D-19; llega con la Fase 6 si se aprueba). El rol `ipuc_app` solo puede insertar, leer y marcar `read_at`; no puede borrar ni reescribir avisos. El worker no está desplegado en Railway.

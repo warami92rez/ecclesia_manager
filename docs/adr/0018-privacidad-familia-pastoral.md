@@ -17,3 +17,6 @@
 ## Consecuencias
 Una consulta más estricta en el dashboard/calendario (filtrado por permiso); pruebas específicas de que un rol sin permiso
 no recibe estas fechas por ningún endpoint (incluidos calendario, dashboard, notificaciones y búsqueda).
+
+## Implementación (Fase 4)
+Tabla `people_records` solo con nombre visible y parentesco (sin notas ni nivel de privacidad: se prefirió no almacenar más) y `special_dates` (mes, día, año opcional). Permiso `pastoral:read/write`; `pastoral.viewed` se audita al listar y cuando el calendario incluye fechas pastorales. En el panel y el calendario solo se muestra título y «N años». Los avisos de fechas pastorales se ocultan a quien carece de `pastoral:read`. Verificado en e2e con un rol de consulta.

@@ -1,6 +1,6 @@
 # ADR-0009 — Fechas, zonas horarias y recurrencia
 
-**Estado:** Propuesto
+**Estado:** Aceptado e implementado en la Fase 4
 
 ## Decisión
 - Instantes en `timestamptz` (UTC). Fechas administrativas sin hora (vencimientos, periodos, cumpleaños) en `date`.
@@ -24,3 +24,10 @@
 ## Consecuencias
 La expansión se calcula en cada consulta de rango (bajo volumen, resultado acotado). Si creciera, se puede cachear o
 materializar con una ventana móvil sin cambiar el contrato de la API.
+
+## Implementación (Fase 4)
+- `app/core/recurrence.py`: subconjunto de RRULE (semanal/mensual/anual; intervalo ≤12; `BYDAY`, `BYMONTHDAY`; `UNTIL` flotante local ≤10 años; `COUNT` ≤1000). Expansión con `dateutil.rrule` sobre hora de pared local y conversión con `zoneinfo`.
+- Mensual por día del mes: los meses que no tienen ese día se omiten (RFC 5545); 5.º día de la semana → último. Anual 29-feb: ver D-04.
+- Rango máximo 366 días y 2000 ocurrencias por respuesta. Solo se puede cancelar una ocurrencia o cambiar toda la serie (D-07).
+- Avisos: `fire_at` = (fecha local de la ocurrencia − anticipación) a la hora `organizations.reminder_time` local → UTC. Solo se genera si `fire_at ≤ ahora`, `fire_at ≥ creación de la regla` y la ocurrencia no ha empezado.
+- Frontend: FullCalendar con `timeZone="UTC"` y horas de pared de la iglesia; **sin** lógica de recurrencia (`lib/datetime.ts` solo convierte zona).

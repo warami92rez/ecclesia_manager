@@ -12,15 +12,15 @@ secretaría, actas y recordatorios de una iglesia local, diseñada desde el inic
 | 1. Fundaciones | ✅ Aprobada ([informe](docs/09-fase-1-fundaciones.md)) |
 | 2. Multi-tenancy y autenticación | ✅ Aprobada ([informe](docs/10-fase-2-multitenancy-auth.md)) |
 | 3. Interfaz y dashboard | ✅ Aprobada ([informe](docs/12-fase-3-interfaz-dashboard.md)) |
-| 4. Calendario y tareas | No iniciada |
+| 4. Calendario y tareas | 🟡 Entregada — pendiente de aprobación ([informe](docs/13-fase-4-calendario-pastoral-tareas.md)) |
 | 5. Proyectos y secretaría | No iniciada |
 | 6. Actas y notificaciones | No iniciada |
 | 7. Pruebas y despliegue | No iniciada |
 
 **Despliegue de pruebas:** ver [docs/runbooks/despliegue-railway.md](docs/runbooks/despliegue-railway.md).
 
-La Fase 3 añade la interfaz (menú, panel de inicio, mi cuenta). La Fase 2 añadió iglesias (tenants) con aislamiento por RLS, inicio de sesión, restablecimiento asistido de contraseña, permisos por rol
-y auditoría base. Todavía **no hay funcionalidades de negocio** (calendario, tareas, etc.): llegan desde la Fase 4.
+La Fase 4 añade calendario con recurrencia, familia pastoral (permiso propio), tareas (lista y tablero) y bandeja de notificaciones; el worker que genera recordatorios **aún no está desplegado en Railway** (ver informe). La Fase 3 añadió la interfaz (menú, panel de inicio, mi cuenta). La Fase 2 añadió iglesias (tenants) con aislamiento por RLS, inicio de sesión, restablecimiento asistido de contraseña, permisos por rol
+y auditoría base. Proyectos, finanzas, secretaría, actas y documentos llegan en las fases 5 y 6.
 El alta de una iglesia y su administrador se hace por línea de comandos (ver [runbook](docs/runbooks/desarrollo-local.md)).
 
 ## Cómo arrancar
@@ -48,6 +48,6 @@ Empiece por [`docs/README.md`](docs/README.md), que indexa todo:
 
 ## Stack previsto (versiones verificadas el 2026-12-17)
 
-Next.js 16 · React 19 · TypeScript 5.9 · Tailwind 4 · shadcn/ui · FullCalendar 7 (Fase 4) · Recharts 3 (Fase 3) ·
+Next.js 16 · React 19 · TypeScript 5.9 · Tailwind 4 · shadcn/ui · FullCalendar 6.1 · Recharts 3 (Fase 3) ·
 FastAPI · SQLAlchemy 2.1 · Alembic · Pydantic 2 · PostgreSQL 16+ · Docker · Railway.
 Detalle y justificación en [ADR-0015](docs/adr/0015-versiones-y-toolchain.md).

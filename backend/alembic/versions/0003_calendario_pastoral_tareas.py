@@ -162,7 +162,9 @@ def upgrade() -> None:
         )
         """
     )
-    op.execute("CREATE INDEX ix_special_dates_org_month_day ON special_dates (organization_id, month, day)")
+    op.execute(
+        "CREATE INDEX ix_special_dates_org_month_day ON special_dates (organization_id, month, day)"
+    )
     _updated_at_trigger("special_dates")
 
     # ------------------------------------------------------------------ reminder_rules

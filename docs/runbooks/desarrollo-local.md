@@ -115,3 +115,17 @@ Créelos con los comandos de arriba (`create-organization` + `create-user` por c
 >
 > Si reinicia el servidor de Next.js de pruebas, deténgalo por su PID (el proceso se llama `next-server`); un servidor viejo con el
 > *build* borrado produce fallos engañosos.
+
+## Worker y recordatorios (Fase 4)
+
+```bash
+cd backend
+DATABASE_URL=<DSN del rol ipuc_worker> uv run python -m app.workers.main          # bucle continuo
+DATABASE_URL=<DSN del rol ipuc_worker> uv run python -m app.workers.main --once   # una sola pasada; código 1 si un trabajo falló
+```
+Es idempotente: ejecutarlo varias veces no duplica avisos. La hora de aviso de cada iglesia es `organizations.reminder_time` (07:00 por defecto).
+
+**E2E de la Fase 4** (`e2e/fase4.spec.ts`): además de las variables `E2E_*` de arriba, el aviso necesita `E2E_WORKER_CMD` (un comando que ejecute una pasada del worker; la prueba se omite si falta) y,
+en la iglesia de prueba, `UPDATE organizations SET reminder_time = '00:00'` para que el aviso de «1 día antes» ya esté vencido. Como un aviso nunca se genera para una hora anterior a la creación de su regla,
+el comando de la prueba retrocede `reminder_rules.created_at` en la **base de desarrollo** antes de ejecutar el worker (la regla real de la ventana se prueba en `backend/tests/integration/test_reminders.py`).
+Las pruebas que crean datos corren solo en escritorio y en serie.
