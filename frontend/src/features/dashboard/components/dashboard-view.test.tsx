@@ -14,6 +14,7 @@ const widget = (
 ): DashboardWidget => ({
   state: "unavailable",
   count: 0,
+  overdue_count: 0,
   items: [],
   ...over,
 });

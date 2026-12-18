@@ -329,3 +329,12 @@ def test_event_changes_are_audited(w: World, seed: Seeder) -> None:
         )
     ]
     assert actions == ["event.created", "event.updated", "event.cancelled"]
+
+
+def test_organization_settings_expose_timezone_and_reminder_hour(w: World) -> None:
+    response = w.client.get("/api/v1/organization/settings")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["timezone"] == "America/Bogota"
+    assert body["reminder_time"] == "07:00"
+    assert body["due_alert_offsets"] == [7, 1, 0]

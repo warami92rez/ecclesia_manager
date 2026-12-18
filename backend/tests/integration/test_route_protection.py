@@ -28,6 +28,7 @@ PERMISSION_ROUTES = {
     ("GET", "/api/v1/notifications"),
     ("GET", "/api/v1/categories"),
     ("GET", "/api/v1/members"),
+    ("GET", "/api/v1/organization/settings"),
 }
 
 

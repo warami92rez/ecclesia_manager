@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { DateText } from "@/components/shared/date-text";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DashboardWidget } from "@/features/dashboard/api/use-dashboard-summary";
 import { WIDGET_META } from "@/features/dashboard/widget-meta";
@@ -39,9 +40,16 @@ export function DashboardWidgetCard({
         {widget.state === "empty" && <p className="text-muted-foreground text-sm">{meta.empty}</p>}
         {widget.state === "ready" && (
           <>
-            <p className="text-2xl font-semibold" aria-label={`${widget.count} en total`}>
-              {widget.count}
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-2xl font-semibold" aria-label={`${widget.count} en total`}>
+                {widget.count}
+              </p>
+              {widget.key === "tasks" && widget.overdue_count > 0 && (
+                <StatusBadge tone="danger">
+                  {widget.overdue_count === 1 ? "1 vencida" : `${widget.overdue_count} vencidas`}
+                </StatusBadge>
+              )}
+            </div>
             <ul className="mt-3 divide-y text-sm">
               {widget.items.map((item) => (
                 <li key={item.id} className="py-2">

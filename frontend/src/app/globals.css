@@ -57,3 +57,42 @@
     @apply bg-background text-foreground antialiased;
   }
 }
+
+/* Calendario (FullCalendar): paleta de la aplicación, foco visible y contraste suficiente. */
+.ipuc-calendar {
+  --fc-border-color: var(--border);
+  --fc-button-bg-color: var(--primary);
+  --fc-button-border-color: var(--primary);
+  --fc-button-hover-bg-color: color-mix(in srgb, var(--primary) 90%, white);
+  --fc-button-hover-border-color: var(--primary);
+  --fc-button-active-bg-color: color-mix(in srgb, var(--primary) 80%, black);
+  --fc-button-active-border-color: var(--primary);
+  --fc-today-bg-color: color-mix(in srgb, var(--accent) 14%, white);
+  --fc-list-event-hover-bg-color: var(--muted);
+  --fc-event-border-color: var(--primary);
+  font-size: 0.875rem;
+}
+.ipuc-calendar .fc-toolbar {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ipuc-calendar .fc-toolbar-title {
+  font-size: 1.125rem;
+  text-transform: capitalize;
+}
+.ipuc-calendar .fc-event {
+  border-left-width: 4px;
+  cursor: pointer;
+}
+.ipuc-calendar .fc-event:focus-visible,
+.ipuc-calendar .fc-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.ipuc-calendar .fc-event-done .fc-event-title {
+  text-decoration: line-through;
+}
+.ipuc-calendar .fc-event-special {
+  border-style: dashed;
+  cursor: default;
+}

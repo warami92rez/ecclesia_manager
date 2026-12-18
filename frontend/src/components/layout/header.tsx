@@ -1,12 +1,13 @@
 "use client";
 
-import { Bell, LogOut, UserRound } from "lucide-react";
+import { LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { Button } from "@/components/ui/button";
 import type { Me } from "@/features/auth/api/use-session";
 import { roleLabel } from "@/features/auth/roles";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 
 type Props = {
   me: Me;
@@ -24,12 +25,7 @@ export function Header({ me, organizationName, onLogout, loggingOut = false }: P
       </p>
       <div className="hidden flex-1 lg:block" />
 
-      {/* Sin contador: la bandeja de notificaciones aún no existe y no se muestran cifras inventadas. */}
-      <Button asChild variant="ghost" size="icon">
-        <Link href="/notificaciones" aria-label="Notificaciones">
-          <Bell className="size-5" aria-hidden />
-        </Link>
-      </Button>
+      <NotificationBell />
 
       <Link
         href="/cuenta"

@@ -11,7 +11,7 @@ from app.core.db import get_session
 from app.core.errors import AppError
 from app.core.permissions import Permission
 from app.schemas.common import Problem
-from app.schemas.lookups import CategoryOut, MemberOut
+from app.schemas.lookups import CategoryOut, MemberOut, OrganizationSettingsOut
 from app.services.lookups import LookupService
 
 router = APIRouter(tags=["lookups"])
@@ -57,3 +57,21 @@ def list_members(
     if not needed & ctx.permissions:
         raise AppError(status_code=403, code="forbidden", title="Acceso denegado")
     return LookupService(session).members()
+
+
+@router.get(
+    "/organization/settings",
+    response_model=OrganizationSettingsOut,
+    responses=_ERRORS,
+    summary="Zona horaria y horas de aviso de la iglesia activa",
+)
+def organization_settings(
+    ctx: Annotated[AuthContext, Depends(require_permission())],
+    session: Annotated[Session, Depends(get_session)],
+) -> OrganizationSettingsOut:
+    found = None
+    if ctx.organization_id is not None:
+        found = LookupService(session).settings(ctx.organization_id)
+    if found is None:
+        raise AppError(status_code=404, code="not_found", title="No encontrado")
+    return found

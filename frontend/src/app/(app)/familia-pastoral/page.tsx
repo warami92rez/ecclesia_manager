@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
 
-import { ModulePage } from "@/components/layout/module-page";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
+import { PermissionGate } from "@/components/layout/permission-gate";
+import { PageHeader } from "@/components/shared/page-header";
+import { PastoralPageContent } from "@/features/pastoral/components/pastoral-page-content";
 
-export const metadata: Metadata = {
-  title: NAV_ITEMS.find((i) => i.href === "/familia-pastoral")?.label,
-};
+const item = NAV_ITEMS.find((i) => i.href === "/familia-pastoral")!;
+
+export const metadata: Metadata = { title: item.label };
 
 export default function Page() {
-  return <ModulePage href="/familia-pastoral" />;
+  return (
+    <PermissionGate anyOf={item.anyOf}>
+      <PageHeader title={item.label} description={item.summary} />
+      <PastoralPageContent />
+    </PermissionGate>
+  );
 }

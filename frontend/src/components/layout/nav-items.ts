@@ -39,7 +39,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Calendario",
     icon: CalendarDays,
     anyOf: ["events:read"],
-    soon: true,
+    soon: false,
     summary: "Eventos de la iglesia, únicos y recurrentes, con recordatorios.",
   },
   {
@@ -47,7 +47,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Familia pastoral",
     icon: Heart,
     anyOf: ["pastoral:read"],
-    soon: true,
+    soon: false,
     summary:
       "Fechas especiales de la familia pastoral: cumpleaños, aniversarios y reconocimientos.",
   },
@@ -56,7 +56,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Tareas",
     icon: ListChecks,
     anyOf: ["tasks:read", "tasks:read_own"],
-    soon: true,
+    soon: false,
     summary: "Tareas con responsable, prioridad y estado, en lista y tablero.",
   },
   {

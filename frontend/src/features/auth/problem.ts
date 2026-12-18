@@ -14,6 +14,21 @@ const MESSAGES: Record<string, string> = {
   not_found: "No se encontró lo que buscaba. Puede que ya no exista.",
   wrong_current_password: "La contraseña actual no es correcta.",
   validation_error: "Revise los datos del formulario.",
+  invalid_category: "Elija una categoría válida.",
+  invalid_responsible: "Elija como responsable a una persona de la iglesia.",
+  invalid_assignee: "Elija como responsable a una persona de la iglesia.",
+  invalid_person: "Elija una persona de la lista.",
+  invalid_range: "La fecha de fin no puede ser anterior a la de inicio.",
+  invalid_recurrence: "La repetición no es válida. Revise los datos.",
+  too_many_occurrences: "Hay demasiados eventos en ese rango de fechas.",
+  event_cancelled: "El evento está cancelado y ya no se puede modificar.",
+  event_not_recurring: "Solo se puede cancelar una ocurrencia de un evento que se repite.",
+  event_not_completed: "El evento no está marcado como realizado.",
+  recurring_event_cannot_be_completed:
+    "Un evento que se repite no se marca como realizado; cancele una ocurrencia o la serie.",
+  occurrence_not_found: "Esa fecha no pertenece al evento.",
+  occurrence_already_cancelled: "Esa ocurrencia ya estaba cancelada.",
+  invalid_status_transition: "Ese cambio de estado no está permitido desde el estado actual.",
   internal_error: "Ocurrió un problema en el servidor. Intente de nuevo en unos minutos.",
 };
 

@@ -1,10 +1,13 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Me } from "@/features/auth/api/use-session";
+import { renderWithClient } from "@/test-utils";
 
 let pathname = "/";
+const get = vi.fn();
+vi.mock("@/services/api-client", () => ({ api: { GET: (...a: unknown[]) => get(...a) } }));
 vi.mock("next/navigation", () => ({
   usePathname: () => pathname,
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
@@ -44,6 +47,8 @@ const ME: Me = {
 
 beforeEach(() => {
   pathname = "/";
+  get.mockReset();
+  get.mockResolvedValue({ data: undefined, error: undefined });
 });
 
 describe("SidebarNav", () => {
@@ -72,8 +77,11 @@ describe("SidebarNav", () => {
   it("indica con «Pronto» los módulos aún no construidos y no a Inicio", () => {
     render(<SidebarNav permissions={ALL} />);
     expect(
-      within(screen.getByRole("link", { name: /Calendario/ })).getByText("Pronto"),
+      within(screen.getByRole("link", { name: /Proyectos/ })).getByText("Pronto"),
     ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("link", { name: /Calendario/ })).queryByText("Pronto"),
+    ).toBeNull();
     expect(within(screen.getByRole("link", { name: /Inicio/ })).queryByText("Pronto")).toBeNull();
   });
 
@@ -94,7 +102,7 @@ describe("SidebarNav", () => {
 
 describe("Header", () => {
   it("muestra la iglesia, la persona, el rol y los accesos a cuenta y notificaciones", () => {
-    render(<Header me={ME} organizationName="IPUC Barrios Unidos" onLogout={vi.fn()} />);
+    renderWithClient(<Header me={ME} organizationName="IPUC Barrios Unidos" onLogout={vi.fn()} />);
     expect(screen.getByText("IPUC Barrios Unidos")).toBeInTheDocument();
     expect(screen.getByText("Secretaría Barrios")).toBeInTheDocument();
     expect(screen.getAllByText("Secretaría").length).toBeGreaterThan(0);
@@ -108,15 +116,23 @@ describe("Header", () => {
     );
   });
 
-  it("no inventa un contador de notificaciones", () => {
-    render(<Header me={ME} organizationName="IPUC" onLogout={vi.fn()} />);
+  it("no muestra contador mientras el servidor no lo informa", () => {
+    renderWithClient(<Header me={ME} organizationName="IPUC" onLogout={vi.fn()} />);
     const bell = screen.getByRole("link", { name: "Notificaciones" });
     expect(bell.textContent).toBe("");
   });
 
+  it("muestra el número de avisos sin leer que informa el servidor", async () => {
+    get.mockResolvedValue({ data: { items: [], unread_count: 3 } });
+    renderWithClient(<Header me={ME} organizationName="IPUC" onLogout={vi.fn()} />);
+    await waitFor(() =>
+      expect(screen.getByRole("link", { name: "Notificaciones: 3 sin leer" })).toBeInTheDocument(),
+    );
+  });
+
   it("cierra la sesión", async () => {
     const onLogout = vi.fn();
-    render(<Header me={ME} organizationName="IPUC" onLogout={onLogout} />);
+    renderWithClient(<Header me={ME} organizationName="IPUC" onLogout={onLogout} />);
     await userEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
     expect(onLogout).toHaveBeenCalledOnce();
   });
