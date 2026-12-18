@@ -37,3 +37,20 @@ class SystemStatus(BaseModel):
     service: str
     version: str
     database: Literal["ok", "unavailable"]
+
+
+ALLOWED_OFFSETS = (
+    0,
+    1,
+    7,
+    14,
+    30,
+)  # días de anticipación de un recordatorio (reminder_rules.offset_days)
+
+
+def clean_offsets(values: list[int]) -> list[int]:
+    """Valida que las anticipaciones sean del conjunto permitido; sin repetidos, de mayor a menor."""
+    bad = sorted(set(values) - set(ALLOWED_OFFSETS))
+    if bad:
+        raise ValueError(f"Anticipación no permitida: {bad}. Use {list(ALLOWED_OFFSETS)} días.")
+    return sorted(set(values), reverse=True)

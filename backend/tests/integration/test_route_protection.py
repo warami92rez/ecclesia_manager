@@ -17,6 +17,17 @@ PUBLIC_ROUTES = {
 PERMISSION_ROUTES = {
     ("POST", "/api/v1/users/{user_id}/password-reset"),
     ("GET", "/api/v1/dashboard/summary"),
+    ("GET", "/api/v1/calendar/occurrences"),
+    ("POST", "/api/v1/events"),
+    ("PUT", "/api/v1/events/{event_id}"),
+    ("GET", "/api/v1/pastoral/special-dates"),
+    ("POST", "/api/v1/pastoral/special-dates"),
+    ("GET", "/api/v1/tasks"),
+    ("GET", "/api/v1/tasks/board"),
+    ("POST", "/api/v1/tasks/{task_id}/status"),
+    ("GET", "/api/v1/notifications"),
+    ("GET", "/api/v1/categories"),
+    ("GET", "/api/v1/members"),
 }
 
 
@@ -39,7 +50,7 @@ def test_the_api_exposes_the_expected_routes(client: TestClient) -> None:
     routes = _routes(client)
     assert set(routes) >= PUBLIC_ROUTES
     assert set(routes) >= PERMISSION_ROUTES
-    assert len(routes) >= 12
+    assert len(routes) >= 35
 
 
 def test_every_non_public_route_returns_401_without_a_session(client: TestClient) -> None:

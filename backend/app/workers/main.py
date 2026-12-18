@@ -1,7 +1,7 @@
 """Worker: bucle de ejecución continua con apagado ordenado.
 
-Fase 1: esqueleto verificable (conexión a BD, comprobación del rol, latido). Los trabajos de
-recordatorios, entrega y generación de facturas se registran en ``JOBS`` desde las fases 4 a 6.
+Latido (conexión a BD, comprobación del rol) y los trabajos registrados en ``app.workers.jobs`` (Fase 4: generación
+de recordatorios; las fases 5 y 6 añaden vencimientos de facturas y limpieza).
 
 Ejecución: ``python -m app.workers.main``.
 """
@@ -15,12 +15,13 @@ from sqlalchemy import Engine, text
 from app.core.config import Settings, get_settings
 from app.core.db import UnsafeDatabaseRoleError, create_db_engine, fetch_database_role
 from app.core.logging import configure_logging, get_logger
+from app.workers.jobs import JOBS as JOB_REGISTRY
 
 log = get_logger(__name__)
 
 Job = Callable[[Engine], None]
-# Trabajos periódicos (se añaden en fases posteriores). Cada uno debe ser idempotente.
-JOBS: list[Job] = []
+# Trabajos periódicos (definidos en app.workers.jobs). Cada uno debe ser idempotente.
+JOBS: list[Job] = [*JOB_REGISTRY]
 
 
 def heartbeat(engine: Engine) -> None:

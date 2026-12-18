@@ -41,6 +41,9 @@ class DashboardWidget(BaseModel):
         )
     )
     count: int = Field(ge=0, description="Total de registros que cumplen el criterio del widget.")
+    overdue_count: int = Field(
+        default=0, ge=0, description="Solo tareas: cuántas de las abiertas están vencidas."
+    )
     items: list[DashboardItem] = Field(default_factory=list, max_length=10)
 
 

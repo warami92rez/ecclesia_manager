@@ -100,6 +100,17 @@ class Seeder:
         self.membership(org, user, role)
         return user
 
+    def category(self, org: SeededOrg, scope: str = "event", name: str | None = None) -> uuid.UUID:
+        category_id = uuid.uuid4()
+        self.execute(
+            "INSERT INTO categories (id, organization_id, scope, name) VALUES (:i, :o, :s, :n)",
+            i=category_id,
+            o=org.id,
+            s=scope,
+            n=name or f"{scope}-{category_id.hex[:6]}",
+        )
+        return category_id
+
     def execute(self, sql: str, **params: object) -> None:
         with self.engine.begin() as conn:
             conn.execute(text(sql), params)

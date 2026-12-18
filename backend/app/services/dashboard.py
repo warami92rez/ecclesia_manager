@@ -1,13 +1,15 @@
 """Resumen del panel de inicio.
 
-Cada widget declara el permiso que lo habilita y la función que lo calcula. Hoy ningún módulo de negocio
-existe, así que todos devuelven ``unavailable`` (nunca cifras de relleno). Cuando llegue un módulo (fases 4 a 6)
-se sustituye su ``provider`` por una consulta real sin tocar el contrato ni el frontend.
+Cada widget declara el permiso que lo habilita y la función que lo calcula. Los módulos que ya existen (calendario,
+familia pastoral y tareas, Fase 4) consultan datos reales: ``empty`` si no hay registros, ``ready`` si los hay. Los
+que aún no existen devuelven ``unavailable`` (nunca cifras de relleno) y se sustituyen en las fases 5 y 6 sin tocar el
+contrato ni el frontend.
 """
 
-import uuid
+import datetime as dt
 from collections.abc import Callable
 from dataclasses import dataclass
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session
 
@@ -16,16 +18,87 @@ from app.core.context import AuthContext
 from app.core.errors import AppError
 from app.core.permissions import Permission
 from app.repositories.organizations import OrganizationRepository
-from app.schemas.dashboard import DashboardSummary, DashboardWidget, WidgetKey
+from app.schemas.dashboard import DashboardItem, DashboardSummary, DashboardWidget, WidgetKey
+from app.services.calendar import CalendarService
+from app.services.pastoral import PastoralService
+from app.services.tasks import TaskService
 
-Provider = Callable[[Session, uuid.UUID], DashboardWidget]
+UPCOMING_EVENT_DAYS = 14
+UPCOMING_SPECIAL_DAYS = 30
+MAX_ITEMS = 10
+
+
+@dataclass(frozen=True)
+class Scope:
+    session: Session
+    ctx: AuthContext
+    zone: ZoneInfo
+    now: dt.datetime
+
+
+Provider = Callable[[Scope], DashboardWidget]
 
 
 def _unavailable(key: WidgetKey) -> Provider:
-    def provider(_session: Session, _organization_id: uuid.UUID) -> DashboardWidget:
+    def provider(_scope: Scope) -> DashboardWidget:
         return DashboardWidget(key=key, state="unavailable", count=0, items=[])
 
     return provider
+
+
+def _widget(key: WidgetKey, count: int, items: list[DashboardItem]) -> DashboardWidget:
+    return DashboardWidget(key=key, state="ready" if count else "empty", count=count, items=items)
+
+
+def _upcoming_events(scope: Scope) -> DashboardWidget:
+    occurrences = CalendarService(scope.session, lambda: scope.now).occurrences(
+        scope.now, scope.now + dt.timedelta(days=UPCOMING_EVENT_DAYS)
+    )
+    items = [
+        DashboardItem(
+            id=f"{o.event_id}:{o.original_start.isoformat()}",
+            title=o.title,
+            detail=o.category_name,
+            date=o.starts_at.astimezone(scope.zone).date(),
+            href="/calendario",
+        )
+        for o in occurrences[:MAX_ITEMS]
+    ]
+    return _widget(WidgetKey.UPCOMING_EVENTS, len(occurrences), items)
+
+
+def _special_dates(scope: Scope) -> DashboardWidget:
+    upcoming = PastoralService(scope.session, lambda: scope.now).upcoming(
+        scope.ctx, days=UPCOMING_SPECIAL_DAYS
+    )
+    # Contenido mínimo (ADR-0018): título y fecha; sin nombres de personas ni años.
+    items = [
+        DashboardItem(
+            id=f"{sd.id}:{day.isoformat()}",
+            title=sd.title,
+            detail=f"{years} años" if years is not None else None,
+            date=day,
+            href="/familia-pastoral",
+        )
+        for sd, day, years in upcoming[:MAX_ITEMS]
+    ]
+    return _widget(WidgetKey.SPECIAL_DATES, len(upcoming), items)
+
+
+def _tasks(scope: Scope) -> DashboardWidget:
+    service = TaskService(scope.session, lambda: scope.now)
+    open_count, overdue = service.summary(scope.ctx)
+    items = [
+        DashboardItem(
+            id=str(task.id),
+            title=task.title,
+            detail="Vencida" if task.is_overdue else task.category.name,
+            date=task.due_at.astimezone(scope.zone).date() if task.due_at else None,
+            href="/tareas",
+        )
+        for task in service.overdue_first(scope.ctx, MAX_ITEMS)
+    ]
+    return _widget(WidgetKey.TASKS, open_count, items).model_copy(update={"overdue_count": overdue})
 
 
 @dataclass(frozen=True)
@@ -40,17 +113,9 @@ P = Permission
 
 # Orden de presentación. Permisos según la matriz de docs/01-analisis-producto.md §1.3.
 WIDGETS: tuple[WidgetSpec, ...] = (
-    WidgetSpec(
-        WidgetKey.UPCOMING_EVENTS,
-        frozenset({P.EVENTS_READ}),
-        _unavailable(WidgetKey.UPCOMING_EVENTS),
-    ),
-    WidgetSpec(
-        WidgetKey.SPECIAL_DATES, frozenset({P.PASTORAL_READ}), _unavailable(WidgetKey.SPECIAL_DATES)
-    ),
-    WidgetSpec(
-        WidgetKey.TASKS, frozenset({P.TASKS_READ, P.TASKS_READ_OWN}), _unavailable(WidgetKey.TASKS)
-    ),
+    WidgetSpec(WidgetKey.UPCOMING_EVENTS, frozenset({P.EVENTS_READ}), _upcoming_events),
+    WidgetSpec(WidgetKey.SPECIAL_DATES, frozenset({P.PASTORAL_READ}), _special_dates),
+    WidgetSpec(WidgetKey.TASKS, frozenset({P.TASKS_READ, P.TASKS_READ_OWN}), _tasks),
     WidgetSpec(WidgetKey.PROJECTS, frozenset({P.PROJECTS_READ}), _unavailable(WidgetKey.PROJECTS)),
     WidgetSpec(
         WidgetKey.DUE_COMMITMENTS,
@@ -86,9 +151,7 @@ class DashboardService:
             raise AppError(
                 status_code=404, code="organization_not_found", title="Iglesia no encontrada"
             )
-        widgets = [
-            spec.provider(self._s, organization_id)
-            for spec in WIDGETS
-            if spec.any_of & ctx.permissions
-        ]
-        return DashboardSummary(generated_at=utcnow(), timezone=timezone, widgets=widgets)
+        now = utcnow()
+        scope = Scope(session=self._s, ctx=ctx, zone=ZoneInfo(timezone), now=now)
+        widgets = [spec.provider(scope) for spec in WIDGETS if spec.any_of & ctx.permissions]
+        return DashboardSummary(generated_at=now, timezone=timezone, widgets=widgets)

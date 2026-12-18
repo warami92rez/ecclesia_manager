@@ -90,6 +90,12 @@ def test_tenant_foreign_keys_between_business_tables_are_composite(database: Tes
                               AND a.attname = 'organization_id' AND NOT a.attisdropped)
                   AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = k.confrelid
                               AND a.attname = 'organization_id' AND NOT a.attisdropped)
+                  -- Compuesta = la FK incluye organization_id en ambos lados.
+                  AND NOT (
+                      (SELECT a.attnum FROM pg_attribute a
+                       WHERE a.attrelid = k.conrelid AND a.attname = 'organization_id') = ANY (k.conkey)
+                      AND (SELECT a.attnum FROM pg_attribute a
+                           WHERE a.attrelid = k.confrelid AND a.attname = 'organization_id') = ANY (k.confkey))
                 """
             )
         ).all()
