@@ -11,7 +11,7 @@ secretaría, actas y recordatorios de una iglesia local, diseñada desde el inic
 | 0. Descubrimiento y planificación | ✅ Aprobada |
 | 1. Fundaciones | ✅ Aprobada ([informe](docs/09-fase-1-fundaciones.md)) |
 | 2. Multi-tenancy y autenticación | ✅ Aprobada ([informe](docs/10-fase-2-multitenancy-auth.md)) |
-| 3. Interfaz y dashboard | **Entregada — pendiente de aprobación** ([informe](docs/12-fase-3-interfaz-dashboard.md)) |
+| 3. Interfaz y dashboard | ✅ Aprobada ([informe](docs/12-fase-3-interfaz-dashboard.md)) |
 | 4. Calendario y tareas | No iniciada |
 | 5. Proyectos y secretaría | No iniciada |
 | 6. Actas y notificaciones | No iniciada |
