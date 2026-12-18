@@ -1,6 +1,6 @@
 # ADR-0012 — Documentos: almacenamiento privado y vínculos tipados
 
-**Estado:** Propuesto
+**Estado:** Propuesto — **sin implementar**: la subida de archivos se difirió en la Fase 5 hasta que se decida el almacenamiento y su costo (D-19)
 
 ## Contexto
 Soportes y comprobantes son sensibles y no deben guardarse como binarios en PostgreSQL. El DOCX propone `entity_type`/

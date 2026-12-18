@@ -16,6 +16,8 @@ Entregables de la **Fase 0 (Descubrimiento y planificación)**. Fecha: 2026-12-1
 | 10 | [10-fase-2-multitenancy-auth.md](10-fase-2-multitenancy-auth.md) | Informe de la Fase 2: tenancy, autenticación, RBAC, qué falta |
 | 11 | [11-sistema-de-diseno.md](11-sistema-de-diseno.md) | Sistema de diseño: tokens, contraste verificado, componentes, navegación |
 | 12 | [12-fase-3-interfaz-dashboard.md](12-fase-3-interfaz-dashboard.md) | Informe de la Fase 3 |
+| 13 | [13-fase-4-calendario-pastoral-tareas.md](13-fase-4-calendario-pastoral-tareas.md) | Informe de la Fase 4 |
+| 14 | [14-fase-5-proyectos-finanzas-secretaria.md](14-fase-5-proyectos-finanzas-secretaria.md) | Informe de la Fase 5 |
 | — | [runbooks/](runbooks/desarrollo-local.md) | Desarrollo local · [spike F-07](runbooks/spike-f07.md) |
 | — | [adr/](adr/README.md) | Registro de decisiones técnicas (ADR-0001 … ADR-0019) |
 

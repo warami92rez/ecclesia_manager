@@ -79,6 +79,7 @@ export function ProjectDetailView({ projectId, timeZone, onEdit }: Props) {
 
   return (
     <div className="space-y-6">
+      <h3 className="text-xl font-semibold">{p.name}</h3>
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge
           tone={p.status === "completed" ? "success" : p.is_overdue ? "danger" : "neutral"}

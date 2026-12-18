@@ -1,6 +1,6 @@
 # ADR-0011 — Dinero, saldos derivados y pagos inmutables
 
-**Estado:** Propuesto *(prompt: `NUMERIC(14,2)`, COP, saldos en backend)*
+**Estado:** Aceptado e implementado en la Fase 5 *(prompt: `NUMERIC(14,2)`, COP, saldos en backend)*. D-09 aplicada: el exceso se rechaza (422 `payment_exceeds_balance`); además se rechazan pagos con fecha futura y sobre facturas sin valor. La API solo acepta importes como cadena.
 
 ## Decisión
 - Importes `NUMERIC(14,2)` con `CHECK > 0`; `currency CHAR(3)` por registro (COP inicial). En Python, `Decimal`; en JSON,

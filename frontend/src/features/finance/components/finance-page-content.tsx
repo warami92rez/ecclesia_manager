@@ -100,7 +100,7 @@ export function FinancePageContent() {
       </p>
 
       {summary.data && (
-        <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumen">
+        <div role="group" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumen">
           <Stat label="Saldo por pagar" value={<MoneyText value={summary.data.open_balance} />} />
           <Stat
             label="Vencido"
@@ -116,7 +116,7 @@ export function FinancePageContent() {
             label="Pagado este mes"
             value={<MoneyText value={summary.data.paid_this_month} />}
           />
-        </dl>
+        </div>
       )}
 
       {canWrite && (
@@ -270,8 +270,8 @@ function Stat({ label, value, note }: { label: string; value: React.ReactNode; n
   return (
     <Card>
       <CardContent className="space-y-1 pt-6">
-        <dt className="text-muted-foreground text-sm">{label}</dt>
-        <dd className="text-xl font-semibold">{value}</dd>
+        <p className="text-muted-foreground text-sm">{label}</p>
+        <p className="text-xl font-semibold">{value}</p>
         {note && <p className="text-muted-foreground text-xs">{note}</p>}
       </CardContent>
     </Card>

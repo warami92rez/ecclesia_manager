@@ -125,6 +125,8 @@ DATABASE_URL=<DSN del rol ipuc_worker> uv run python -m app.workers.main --once 
 ```
 Es idempotente: ejecutarlo varias veces no duplica avisos. La hora de aviso de cada iglesia es `organizations.reminder_time` (07:00 por defecto).
 
+**Worker y facturas recurrentes (Fase 5):** además de los recordatorios, el worker genera cada pasada las facturas de las series activas dentro de `BILL_GENERATION_HORIZON_DAYS` (60 por defecto, 1–366). Es idempotente: se puede ejecutar `--once` las veces que haga falta. **E2E de la Fase 5** (`e2e/fase5.spec.ts`): usa los mismos `E2E_*` y `E2E_WORKER_CMD`; la prueba de la serie se omite si falta el comando del worker.
+
 **E2E de la Fase 4** (`e2e/fase4.spec.ts`): además de las variables `E2E_*` de arriba, el aviso necesita `E2E_WORKER_CMD` (un comando que ejecute una pasada del worker; la prueba se omite si falta) y,
 en la iglesia de prueba, `UPDATE organizations SET reminder_time = '00:00'` para que el aviso de «1 día antes» ya esté vencido. Como un aviso nunca se genera para una hora anterior a la creación de su regla,
 el comando de la prueba retrocede `reminder_rules.created_at` en la **base de desarrollo** antes de ejecutar el worker (la regla real de la ventana se prueba en `backend/tests/integration/test_reminders.py`).

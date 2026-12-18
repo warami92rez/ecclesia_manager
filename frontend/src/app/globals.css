@@ -19,7 +19,7 @@
   --input: #7b8599; /* borde de campos: ≥ 3:1 sobre blanco (WCAG 1.4.11); --border sigue siendo suave (decorativo) */
   --ring: #0b2a52;
   --destructive: #b42318;
-  --success: #17794a;
+  --success: #126a40;
   --warning: #92400e;
   --radius: 0.625rem;
 }

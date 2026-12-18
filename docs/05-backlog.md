@@ -96,7 +96,7 @@ Una historia está terminada solo si cumple **todo**:
 | K-05 | Turnos de aseo/apertura/cierre como tareas con hora y responsable | Cubre US-03 con tareas puntuales; recurrencia automática → D-06 | P0 | S |
 | K-06 | Aviso de asignación y de vencimiento | Notificación in-app idempotente | P1 | S |
 
-## E-07 · Proyectos (Fase 5)
+## E-07 · Proyectos (Fase 5 — entregada; J-03 sin documentos, ver informe 14)
 
 | ID | Historia | Criterios de aceptación | Prio | Tam. |
 |----|----------|------------------------|:----:|:----:|
@@ -105,7 +105,7 @@ Una historia está terminada solo si cumple **todo**:
 | J-03 | Compromisos y documentos vinculados al proyecto | Vistas relacionadas; totales informativos calculados en backend | P0 | M |
 | J-04 | (Condicional D-08) Actividades = tareas con `project_id` | Solo si se aprueba | P2 | S |
 
-## E-08 · Finanzas administrativas (Fase 5)
+## E-08 · Finanzas administrativas (Fase 5 — entregada; N-05 diferida, ver informe 14)
 
 | ID | Historia | Criterios de aceptación | Prio | Tam. |
 |----|----------|------------------------|:----:|:----:|
@@ -115,7 +115,7 @@ Una historia está terminada solo si cumple **todo**:
 | N-04 | Pantalla de finanzas: obligaciones, pagos, vencimientos, «informativo — no es contabilidad» | Totales claramente etiquetados | P1 | M |
 | N-05 | Soportes (documentos) en obligación/pago | Subida/descarga con permisos | P1 | M |
 
-## E-09 · Secretaría (Fase 5)
+## E-09 · Secretaría (Fase 5 — entregada; comprobantes diferidos, ver informe 14)
 
 | ID | Historia | Criterios de aceptación | Prio | Tam. |
 |----|----------|------------------------|:----:|:----:|

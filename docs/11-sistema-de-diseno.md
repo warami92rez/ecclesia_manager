@@ -10,7 +10,7 @@ Fuente de verdad de los tokens: `frontend/src/app/globals.css` (`:root`). Los co
 | Color principal | Azul oscuro `#0b2a52` (barra lateral, botones primarios, títulos) |
 | Superficies | Blanco (`--card`) y gris muy claro (`--background` `#f5f6f8`) |
 | Acento | Dorado discreto `#b8923b`: **solo decoración** (filete sobre los títulos, marca activa del menú). No alcanza 4.5:1 como texto sobre blanco, por eso nunca se usa como color de texto (hay una prueba que lo documenta) |
-| Estados | `success` verde `#17794a`, `warning` ámbar `#92400e`, `destructive` rojo `#b42318` |
+| Estados | `success` verde `#126a40` (oscurecido en la Fase 5: `#17794a` daba 4,4:1 sobre el fondo del distintivo), `warning` ámbar `#92400e`, `destructive` rojo `#b42318` |
 | Tipografía | Inter (sans), cuerpo 14–16 px, títulos de página 24 px en negrita |
 | Iconografía | `lucide-react`, siempre `aria-hidden` y acompañada de texto |
 | Idioma / formato | Español de Colombia (`es-CO`); zona horaria de la iglesia (`America/Bogota`); pesos colombianos |
