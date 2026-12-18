@@ -1,6 +1,6 @@
 # 13. Informe de la Fase 4 — Calendario, familia pastoral y tareas
 
-Fecha: 2026-12-18 · Rama: `claude/awesome-allen-h3fsp4`. Cubre E-04 (C-01…C-08), E-05 (P-01…P-04), E-06 (K-01…K-06) y el núcleo
+Fecha: 2026-12-18 · **Aprobada por la persona responsable el 2026-12-18** · Rama: `claude/awesome-allen-h3fsp4`. Cubre E-04 (C-01…C-08), E-05 (P-01…P-04), E-06 (K-01…K-06) y el núcleo
 de E-11 (W-01, W-02) del backlog. Ver también [ADR-0009](adr/0009-fechas-zonas-horarias-recurrencia.md),
 [ADR-0010](adr/0010-outbox-notificaciones-worker.md) y [ADR-0018](adr/0018-privacidad-familia-pastoral.md).
 
