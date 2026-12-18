@@ -10,7 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { problemMessage } from "@/features/auth/problem";
+import { useMe } from "@/components/layout/session-context";
 import { useCategories, useMembers } from "@/features/lookups/api/use-lookups";
+import { useProjectOptions } from "@/features/projects/api/use-projects";
 import { useCreateTask, useUpdateTask, type Task } from "@/features/tasks/api/use-tasks";
 import {
   emptyTaskForm,
@@ -28,6 +30,9 @@ type Props = { timeZone: string; task?: Task; onDone: () => void };
 export function TaskForm({ timeZone, task, onDone }: Props) {
   const categories = useCategories("task");
   const members = useMembers();
+  // Elegir proyecto exige poder verlos; sin ese permiso el campo no se ofrece (la API también lo validaría).
+  const canSeeProjects = useMe().permissions.includes("projects:read");
+  const projects = useProjectOptions(canSeeProjects);
   const create = useCreateTask();
   const update = useUpdateTask(task?.id ?? "");
   const mutation = task ? update : create;
@@ -80,6 +85,23 @@ export function TaskForm({ timeZone, task, onDone }: Props) {
             </Select>
           )}
         </FormField>
+        {canSeeProjects && (
+          <FormField label="Proyecto" hint="Opcional." error={errors.projectId?.message}>
+            {(c) => (
+              <Select {...c} {...register("projectId")}>
+                <option value="">Sin proyecto</option>
+                {task?.project && !projects.data?.some((p) => p.id === task.project?.id) && (
+                  <option value={task.project.id}>{task.project.name}</option>
+                )}
+                {projects.data?.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </FormField>
+        )}
         <FormField label="Prioridad" error={errors.priority?.message}>
           {(c) => (
             <Select {...c} {...register("priority")}>
@@ -91,7 +113,7 @@ export function TaskForm({ timeZone, task, onDone }: Props) {
             </Select>
           )}
         </FormField>
-        <div />
+        {!canSeeProjects && <div />}
         <FormField label="Inicio" hint="Opcional." error={errors.startsAt?.message}>
           {(c) => <Input type="datetime-local" {...c} {...register("startsAt")} />}
         </FormField>

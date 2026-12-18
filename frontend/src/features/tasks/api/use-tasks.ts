@@ -30,6 +30,7 @@ export type TaskFilters = {
   assigneeId: string;
   priority: TaskPriority | "";
   categoryId: string;
+  projectId: string;
   due: "overdue" | "upcoming" | "none" | "";
   q: string;
 };
@@ -39,6 +40,7 @@ export const EMPTY_FILTERS: TaskFilters = {
   assigneeId: "",
   priority: "",
   categoryId: "",
+  projectId: "",
   due: "",
   q: "",
 };
@@ -63,6 +65,7 @@ export function useTasks(filters: TaskFilters, page: number) {
             ...(filters.assigneeId ? { assignee_id: filters.assigneeId } : {}),
             ...(filters.priority ? { priority: filters.priority } : {}),
             ...(filters.categoryId ? { category_id: filters.categoryId } : {}),
+            ...(filters.projectId ? { project_id: filters.projectId } : {}),
             ...(filters.due ? { due: filters.due } : {}),
             ...(filters.q.trim() ? { q: filters.q.trim() } : {}),
           },

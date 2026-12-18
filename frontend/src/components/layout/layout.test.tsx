@@ -77,7 +77,7 @@ describe("SidebarNav", () => {
   it("indica con «Pronto» los módulos aún no construidos y no a Inicio", () => {
     render(<SidebarNav permissions={ALL} />);
     expect(
-      within(screen.getByRole("link", { name: /Proyectos/ })).getByText("Pronto"),
+      within(screen.getByRole("link", { name: /Documentos/ })).getByText("Pronto"),
     ).toBeInTheDocument();
     expect(
       within(screen.getByRole("link", { name: /Calendario/ })).queryByText("Pronto"),

@@ -998,7 +998,7 @@ export interface components {
              */
             due_date: string;
             /** Amount */
-            amount?: (string | number) | null;
+            amount?: string | null;
             /** Notes */
             notes?: string | null;
         };
@@ -1039,7 +1039,10 @@ export interface components {
             amount_pending: boolean;
             /** Expected Amount */
             expected_amount: string | null;
-            /** Paid */
+            /**
+             * Paid
+             * @example 1250000.00
+             */
             paid: string;
             /** Balance */
             balance: string | null;
@@ -1105,7 +1108,10 @@ export interface components {
             amount_pending: boolean;
             /** Expected Amount */
             expected_amount: string | null;
-            /** Paid */
+            /**
+             * Paid
+             * @example 1250000.00
+             */
             paid: string;
             /** Balance */
             balance: string | null;
@@ -1165,7 +1171,7 @@ export interface components {
              */
             due_date: string;
             /** Amount */
-            amount?: (string | number) | null;
+            amount?: string | null;
             /** Notes */
             notes?: string | null;
         };
@@ -1367,15 +1373,24 @@ export interface components {
          * @description Cifras informativas de las obligaciones activas; no sustituyen a la contabilidad.
          */
         FinanceSummary: {
-            /** Open Balance */
+            /**
+             * Open Balance
+             * @example 1250000.00
+             */
             open_balance: string;
-            /** Overdue Balance */
+            /**
+             * Overdue Balance
+             * @example 1250000.00
+             */
             overdue_balance: string;
             /** Overdue Count */
             overdue_count: number;
             /** Due Soon Count */
             due_soon_count: number;
-            /** Paid This Month */
+            /**
+             * Paid This Month
+             * @example 1250000.00
+             */
             paid_this_month: string;
         };
         /**
@@ -1520,8 +1535,11 @@ export interface components {
             counterparty?: string | null;
             /** Reference */
             reference?: string | null;
-            /** Amount Total */
-            amount_total: string | number;
+            /**
+             * Amount Total
+             * @example 1250000.00
+             */
+            amount_total: string;
             /**
              * Due Date
              * Format: date
@@ -1545,11 +1563,20 @@ export interface components {
             counterparty: string | null;
             /** Reference */
             reference: string | null;
-            /** Amount Total */
+            /**
+             * Amount Total
+             * @example 1250000.00
+             */
             amount_total: string;
-            /** Paid */
+            /**
+             * Paid
+             * @example 1250000.00
+             */
             paid: string;
-            /** Balance */
+            /**
+             * Balance
+             * @example 1250000.00
+             */
             balance: string;
             /**
              * Due Date
@@ -1595,11 +1622,20 @@ export interface components {
             counterparty: string | null;
             /** Reference */
             reference: string | null;
-            /** Amount Total */
+            /**
+             * Amount Total
+             * @example 1250000.00
+             */
             amount_total: string;
-            /** Paid */
+            /**
+             * Paid
+             * @example 1250000.00
+             */
             paid: string;
-            /** Balance */
+            /**
+             * Balance
+             * @example 1250000.00
+             */
             balance: string;
             /**
              * Due Date
@@ -1712,8 +1748,11 @@ export interface components {
         };
         /** PaymentBody */
         PaymentBody: {
-            /** Amount */
-            amount: string | number;
+            /**
+             * Amount
+             * @example 1250000.00
+             */
+            amount: string;
             /**
              * Paid On
              * Format: date
@@ -1731,7 +1770,10 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /** Amount */
+            /**
+             * Amount
+             * @example 1250000.00
+             */
             amount: string;
             /**
              * Paid On
@@ -1831,7 +1873,7 @@ export interface components {
             /** Target Kind */
             target_kind?: ("budget" | "fundraising_goal") | null;
             /** Target Amount */
-            target_amount?: (string | number) | null;
+            target_amount?: string | null;
         };
         /** ProjectDetail */
         ProjectDetail: {
@@ -1892,11 +1934,20 @@ export interface components {
          * @description Totales informativos de las obligaciones del proyecto (solo con ``finance:read``).
          */
         ProjectFinance: {
-            /** Committed */
+            /**
+             * Committed
+             * @example 1250000.00
+             */
             committed: string;
-            /** Paid */
+            /**
+             * Paid
+             * @example 1250000.00
+             */
             paid: string;
-            /** Balance */
+            /**
+             * Balance
+             * @example 1250000.00
+             */
             balance: string;
             /** Obligations Count */
             obligations_count: number;
@@ -2104,7 +2155,7 @@ export interface components {
             /** End Date */
             end_date?: string | null;
             /** Expected Amount */
-            expected_amount?: (string | number) | null;
+            expected_amount?: string | null;
             /** Notes */
             notes?: string | null;
         };

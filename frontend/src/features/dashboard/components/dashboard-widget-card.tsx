@@ -6,6 +6,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DashboardWidget } from "@/features/dashboard/api/use-dashboard-summary";
 import { WIDGET_META } from "@/features/dashboard/widget-meta";
 
+const OVERDUE_TEXT: Partial<Record<DashboardWidget["key"], [string, string]>> = {
+  tasks: ["vencida", "vencidas"],
+  projects: ["atrasado", "atrasados"],
+  due_commitments: ["vencido", "vencidos"],
+  pending_utilities: ["vencida", "vencidas"],
+};
+
+function overdueText(widget: DashboardWidget): string {
+  const [one, many] = OVERDUE_TEXT[widget.key] ?? ["vencido", "vencidos"];
+  return widget.overdue_count === 1 ? `1 ${one}` : `${widget.overdue_count} ${many}`;
+}
+
 /** Un recuadro del panel. Distingue «módulo no disponible» de «sin registros»: nunca inventa cifras. */
 export function DashboardWidgetCard({
   widget,
@@ -44,10 +56,8 @@ export function DashboardWidgetCard({
               <p className="text-2xl font-semibold" aria-label={`${widget.count} en total`}>
                 {widget.count}
               </p>
-              {widget.key === "tasks" && widget.overdue_count > 0 && (
-                <StatusBadge tone="danger">
-                  {widget.overdue_count === 1 ? "1 vencida" : `${widget.overdue_count} vencidas`}
-                </StatusBadge>
+              {widget.overdue_count > 0 && (
+                <StatusBadge tone="danger">{overdueText(widget)}</StatusBadge>
               )}
             </div>
             <ul className="mt-3 divide-y text-sm">

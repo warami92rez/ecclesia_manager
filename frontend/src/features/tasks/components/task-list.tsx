@@ -53,6 +53,7 @@ export function TaskList({
         ),
     },
     { id: "category", header: "Categoría", cell: (t) => t.category.name },
+    { id: "project", header: "Proyecto", cell: (t) => t.project?.name ?? "—" },
     { id: "assignee", header: "Responsable", cell: (t) => t.assignee?.full_name ?? "—" },
     { id: "priority", header: "Prioridad", cell: (t) => PRIORITY_LABEL[t.priority] },
     {

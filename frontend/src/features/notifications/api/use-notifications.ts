@@ -59,6 +59,10 @@ export function hrefFor(item: Pick<NotificationItem, "entity_type">): string | n
       return "/tareas";
     case "special_date":
       return "/familia-pastoral";
+    case "obligation":
+      return "/finanzas";
+    case "bill":
+      return "/secretaria";
     default:
       return null;
   }

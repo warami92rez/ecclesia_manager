@@ -12,7 +12,7 @@ export type OrganizationSettings = components["schemas"]["OrganizationSettingsOu
 /** La zona horaria de Colombia mientras los ajustes de la iglesia cargan (único valor de la iglesia actual). */
 export const DEFAULT_TIME_ZONE = "America/Bogota";
 
-export function useCategories(scope: "event" | "task", enabled = true) {
+export function useCategories(scope: "event" | "task" | "bill", enabled = true) {
   return useQuery({
     queryKey: ["lookups", "categories", scope],
     enabled,

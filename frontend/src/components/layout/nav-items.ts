@@ -64,7 +64,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Proyectos",
     icon: FolderKanban,
     anyOf: ["projects:read"],
-    soon: true,
+    soon: false,
     summary: "Proyectos de la iglesia con sus actualizaciones y compromisos.",
   },
   {
@@ -72,7 +72,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Finanzas",
     icon: Wallet,
     anyOf: ["finance:read"],
-    soon: true,
+    soon: false,
     summary: "Compromisos económicos, pagos y saldos (informativo, no es contabilidad).",
   },
   {
@@ -80,7 +80,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Secretaría",
     icon: Building2,
     anyOf: ["secretaria:read"],
-    soon: true,
+    soon: false,
     summary: "Arriendo, servicios públicos y facturas con sus vencimientos.",
   },
   {

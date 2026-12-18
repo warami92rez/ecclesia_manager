@@ -18,14 +18,17 @@ const NAV_LABELS = [
   "Configuración",
 ];
 
-/** Widgets cuyo módulo aún no existe (Fases 5 y 6): siguen diciendo la verdad, sin cifras. */
-const UNAVAILABLE_WIDGETS = [
+/** Widgets cuyo módulo aún no existe (Fase 6): siguen diciendo la verdad, sin cifras. */
+const UNAVAILABLE_WIDGETS: string[] = [];
+/** Widgets con datos reales (Fases 4 y 5): «sin registros» o con cifras, nunca «no disponible». */
+const LIVE_WIDGETS = [
+  "Próximos eventos",
+  "Fechas especiales",
+  "Tareas pendientes y vencidas",
   "Proyectos activos",
   "Compromisos por vencer",
   "Servicios y facturas pendientes",
 ];
-/** Widgets con datos reales desde la Fase 4: «sin registros» o con cifras, nunca «no disponible». */
-const LIVE_WIDGETS = ["Próximos eventos", "Fechas especiales", "Tareas pendientes y vencidas"];
 
 async function expectNoOverflow(page: Page) {
   const overflow = await page.evaluate(
@@ -62,7 +65,7 @@ test("la Secretaría ve los 10 ítems de navegación y el panel con estados hone
   await expect(nav.getByRole("link", { name: /Inicio/ })).toHaveAttribute("aria-current", "page");
   await page.keyboard.press("Escape");
 
-  // Panel: datos reales de la API. Los módulos de las fases 5 y 6 siguen «no disponibles», sin cifras.
+  // Panel: datos reales de la API. Lo que aún no existe (Fase 6) seguiría «no disponible», sin cifras.
   for (const title of UNAVAILABLE_WIDGETS) {
     const card = page.getByRole("region", { name: title });
     await expect(card).toBeVisible();
@@ -87,14 +90,14 @@ test("la administración ve además la actividad reciente", async ({ page }) => 
 test("navegar a un módulo muestra su página y marca el ítem activo", async ({ page }) => {
   await loginAs(page, "SECRETARY");
   let nav = await openNav(page);
-  await nav.getByRole("link", { name: /Proyectos/ }).click();
-  await expect(page).toHaveURL(/\/proyectos$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Proyectos" })).toBeVisible();
+  await nav.getByRole("link", { name: /Documentos/ }).click();
+  await expect(page).toHaveURL(/\/documentos$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Documentos" })).toBeVisible();
   await expect(page.getByText("Este módulo estará disponible próximamente")).toBeVisible();
   // En móvil el cajón se cierra solo al navegar.
   await expect(page.getByRole("dialog")).toHaveCount(0);
   nav = await openNav(page);
-  await expect(nav.getByRole("link", { name: /Proyectos/ })).toHaveAttribute(
+  await expect(nav.getByRole("link", { name: /Documentos/ })).toHaveAttribute(
     "aria-current",
     "page",
   );

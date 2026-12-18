@@ -5643,18 +5643,11 @@
           "amount": {
             "anyOf": [
               {
-                "anyOf": [
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "string"
-                  }
-                ],
                 "type": "string",
-                "decimal_places": 2,
-                "gt": 0,
-                "max_digits": 14
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "examples": [
+                  "1250000.00"
+                ]
               },
               {
                 "type": "null"
@@ -5750,7 +5743,11 @@
           "amount": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "examples": [
+                  "1250000.00"
+                ]
               },
               {
                 "type": "null"
@@ -5765,7 +5762,11 @@
           "expected_amount": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "examples": [
+                  "1250000.00"
+                ]
               },
               {
                 "type": "null"
@@ -5775,12 +5776,20 @@
           },
           "paid": {
             "type": "string",
-            "title": "Paid"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Paid",
+            "examples": [
+              "1250000.00"
+            ]
           },
           "balance": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "examples": [
+                  "1250000.00"
+                ]
               },
               {
                 "type": "null"
@@ -5927,7 +5936,11 @@
           "amount": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "examples": [
+                  "1250000.00"
+                ]
               },
               {
                 "type": "null"
@@ -5942,7 +5955,11 @@
           "expected_amount": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "examples": [
+                  "1250000.00"
+                ]
               },
               {
                 "type": "null"
@@ -5952,12 +5969,20 @@
           },
           "paid": {
             "type": "string",
-            "title": "Paid"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Paid",
+            "examples": [
+              "1250000.00"
+            ]
           },
           "balance": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "examples": [
+                  "1250000.00"
+                ]
               },
               {
                 "type": "null"
@@ -6106,18 +6131,11 @@
           "amount": {
             "anyOf": [
               {
-                "anyOf": [
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "string"
-                  }
-                ],
                 "type": "string",
-                "decimal_places": 2,
-                "gt": 0,
-                "max_digits": 14
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "examples": [
+                  "1250000.00"
+                ]
               },
               {
                 "type": "null"
@@ -6621,11 +6639,19 @@
         "properties": {
           "open_balance": {
             "type": "string",
-            "title": "Open Balance"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Open Balance",
+            "examples": [
+              "1250000.00"
+            ]
           },
           "overdue_balance": {
             "type": "string",
-            "title": "Overdue Balance"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Overdue Balance",
+            "examples": [
+              "1250000.00"
+            ]
           },
           "overdue_count": {
             "type": "integer",
@@ -6637,7 +6663,11 @@
           },
           "paid_this_month": {
             "type": "string",
-            "title": "Paid This Month"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Paid This Month",
+            "examples": [
+              "1250000.00"
+            ]
           }
         },
         "type": "object",
@@ -7009,19 +7039,12 @@
             "title": "Reference"
           },
           "amount_total": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
             "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
             "title": "Amount Total",
-            "decimal_places": 2,
-            "gt": 0,
-            "max_digits": 14
+            "examples": [
+              "1250000.00"
+            ]
           },
           "due_date": {
             "type": "string",
@@ -7096,15 +7119,27 @@
           },
           "amount_total": {
             "type": "string",
-            "title": "Amount Total"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Amount Total",
+            "examples": [
+              "1250000.00"
+            ]
           },
           "paid": {
             "type": "string",
-            "title": "Paid"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Paid",
+            "examples": [
+              "1250000.00"
+            ]
           },
           "balance": {
             "type": "string",
-            "title": "Balance"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Balance",
+            "examples": [
+              "1250000.00"
+            ]
           },
           "due_date": {
             "type": "string",
@@ -7224,15 +7259,27 @@
           },
           "amount_total": {
             "type": "string",
-            "title": "Amount Total"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Amount Total",
+            "examples": [
+              "1250000.00"
+            ]
           },
           "paid": {
             "type": "string",
-            "title": "Paid"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Paid",
+            "examples": [
+              "1250000.00"
+            ]
           },
           "balance": {
             "type": "string",
-            "title": "Balance"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Balance",
+            "examples": [
+              "1250000.00"
+            ]
           },
           "due_date": {
             "type": "string",
@@ -7493,19 +7540,12 @@
       "PaymentBody": {
         "properties": {
           "amount": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
             "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
             "title": "Amount",
-            "decimal_places": 2,
-            "gt": 0,
-            "max_digits": 14
+            "examples": [
+              "1250000.00"
+            ]
           },
           "paid_on": {
             "type": "string",
@@ -7553,7 +7593,11 @@
           },
           "amount": {
             "type": "string",
-            "title": "Amount"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Amount",
+            "examples": [
+              "1250000.00"
+            ]
           },
           "paid_on": {
             "type": "string",
@@ -7866,18 +7910,11 @@
           "target_amount": {
             "anyOf": [
               {
-                "anyOf": [
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "string"
-                  }
-                ],
                 "type": "string",
-                "decimal_places": 2,
-                "ge": 0,
-                "max_digits": 14
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "examples": [
+                  "1250000.00"
+                ]
               },
               {
                 "type": "null"
@@ -7988,7 +8025,11 @@
           "target_amount": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "examples": [
+                  "1250000.00"
+                ]
               },
               {
                 "type": "null"
@@ -8073,15 +8114,27 @@
         "properties": {
           "committed": {
             "type": "string",
-            "title": "Committed"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Committed",
+            "examples": [
+              "1250000.00"
+            ]
           },
           "paid": {
             "type": "string",
-            "title": "Paid"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Paid",
+            "examples": [
+              "1250000.00"
+            ]
           },
           "balance": {
             "type": "string",
-            "title": "Balance"
+            "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+            "title": "Balance",
+            "examples": [
+              "1250000.00"
+            ]
           },
           "obligations_count": {
             "type": "integer",
@@ -8194,7 +8247,11 @@
           "target_amount": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "examples": [
+                  "1250000.00"
+                ]
               },
               {
                 "type": "null"
@@ -8614,18 +8671,11 @@
           "expected_amount": {
             "anyOf": [
               {
-                "anyOf": [
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "string"
-                  }
-                ],
                 "type": "string",
-                "decimal_places": 2,
-                "gt": 0,
-                "max_digits": 14
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "examples": [
+                  "1250000.00"
+                ]
               },
               {
                 "type": "null"
@@ -8704,7 +8754,11 @@
           "expected_amount": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "examples": [
+                  "1250000.00"
+                ]
               },
               {
                 "type": "null"
