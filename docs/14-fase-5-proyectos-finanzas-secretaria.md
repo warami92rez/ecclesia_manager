@@ -1,6 +1,6 @@
 # 14. Informe de la Fase 5 — Proyectos, finanzas y Secretaría
 
-Fecha: 2026-12-18 · **Pendiente de aprobación de la persona responsable** · Rama: `claude/awesome-allen-h3fsp4` (no integrada a `master`). Cubre E-07 (J-01…J-04),
+Fecha: 2026-12-18 · **Aprobada por la persona responsable el 2026-12-18** · Rama: `claude/awesome-allen-h3fsp4` (no integrada a `master`). Cubre E-07 (J-01…J-04),
 E-08 (N-01…N-04) y E-09 (S-01…S-05) del backlog. Ver [ADR-0011](adr/0011-dinero-saldos-pagos.md) y [ADR-0012](adr/0012-documentos-almacenamiento-privado.md).
 
 ## Decisiones aplicadas
