@@ -2,7 +2,7 @@
 
 import { Plus } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { useMe } from "@/components/layout/session-context";
 import { Alert } from "@/components/ui/alert";
@@ -72,6 +72,12 @@ export function CalendarPageContent() {
   const query: CalendarRange | null = range ? { ...range, categoryId: categoryId || null } : null;
   const calendar = useCalendar(query);
   const close = () => setPanel({ kind: "none" });
+  // FullCalendar vuelve a informar el rango al redibujarse: solo se actualiza si cambió de verdad.
+  const updateRange = useCallback(
+    (next: { from: string; to: string }) =>
+      setRange((prev) => (prev?.from === next.from && prev.to === next.to ? prev : next)),
+    [],
+  );
 
   const title =
     panel.kind === "create"
@@ -124,7 +130,7 @@ export function CalendarPageContent() {
           <CalendarGrid
             data={calendar.data}
             timeZone={timeZone}
-            onRange={setRange}
+            onRange={updateRange}
             onSelectOccurrence={(occurrence) => setPanel({ kind: "detail", occurrence })}
             onSelectDate={(date) => setPanel({ kind: "create", date })}
             canWrite={canWrite}

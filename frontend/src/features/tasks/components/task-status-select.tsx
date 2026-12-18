@@ -21,7 +21,7 @@ export function TaskStatusSelect({
   return (
     <Select
       aria-label={`Estado de «${task.title}»`}
-      className="h-9 w-auto min-w-36"
+      className="h-9 w-full min-w-0"
       value={task.status}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value as TaskStatus)}

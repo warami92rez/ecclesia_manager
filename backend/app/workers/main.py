@@ -3,9 +3,12 @@
 Latido (conexión a BD, comprobación del rol) y los trabajos registrados en ``app.workers.jobs`` (Fase 4: generación
 de recordatorios; las fases 5 y 6 añaden vencimientos de facturas y limpieza).
 
-Ejecución: ``python -m app.workers.main``.
+Ejecución continua: ``python -m app.workers.main``.
+Una sola pasada (para una tarea programada externa o para probar): ``python -m app.workers.main --once``; termina con
+código 1 si algún trabajo falló.
 """
 
+import argparse
 import signal
 import threading
 from collections.abc import Callable
@@ -30,8 +33,9 @@ def heartbeat(engine: Engine) -> None:
         connection.execute(text("SELECT 1"))
 
 
-def run_worker(settings: Settings, stop: threading.Event, *, max_ticks: int | None = None) -> None:
-    """Ejecuta el bucle hasta que ``stop`` se active (o tras ``max_ticks``, útil en pruebas)."""
+def run_worker(settings: Settings, stop: threading.Event, *, max_ticks: int | None = None) -> int:
+    """Ejecuta el bucle hasta que ``stop`` se active (o tras ``max_ticks``). Devuelve cuántos trabajos fallaron."""
+    failures = 0
     engine = create_db_engine(settings)
     try:
         with engine.connect() as connection:
@@ -48,6 +52,7 @@ def run_worker(settings: Settings, stop: threading.Event, *, max_ticks: int | No
                 try:
                     job(engine)
                 except Exception:  # un trabajo fallido no debe tumbar el bucle
+                    failures += 1
                     log.exception("worker.job_failed", job=job.__name__)
             ticks += 1
             if max_ticks is not None and ticks >= max_ticks:
@@ -56,16 +61,23 @@ def run_worker(settings: Settings, stop: threading.Event, *, max_ticks: int | No
     finally:
         engine.dispose()
         log.info("worker.stopped")
+    return failures
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Worker de IPUC (recordatorios y tareas periódicas)."
+    )
+    parser.add_argument("--once", action="store_true", help="ejecuta una sola pasada y termina")
+    args = parser.parse_args(argv)
     settings = get_settings()
     configure_logging(settings.log_level, settings.log_format)
     stop = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())
-    run_worker(settings, stop)
+    failures = run_worker(settings, stop, max_ticks=1 if args.once else None)
+    return 1 if args.once and failures else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

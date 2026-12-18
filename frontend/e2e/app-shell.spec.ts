@@ -18,14 +18,14 @@ const NAV_LABELS = [
   "Configuración",
 ];
 
-const SECRETARY_WIDGETS = [
-  "Próximos eventos",
-  "Fechas especiales",
-  "Tareas pendientes y vencidas",
+/** Widgets cuyo módulo aún no existe (Fases 5 y 6): siguen diciendo la verdad, sin cifras. */
+const UNAVAILABLE_WIDGETS = [
   "Proyectos activos",
   "Compromisos por vencer",
   "Servicios y facturas pendientes",
 ];
+/** Widgets con datos reales desde la Fase 4: «sin registros» o con cifras, nunca «no disponible». */
+const LIVE_WIDGETS = ["Próximos eventos", "Fechas especiales", "Tareas pendientes y vencidas"];
 
 async function expectNoOverflow(page: Page) {
   const overflow = await page.evaluate(
@@ -62,11 +62,16 @@ test("la Secretaría ve los 10 ítems de navegación y el panel con estados hone
   await expect(nav.getByRole("link", { name: /Inicio/ })).toHaveAttribute("aria-current", "page");
   await page.keyboard.press("Escape");
 
-  // Panel: datos reales de la API. Ningún módulo existe todavía → todos «no disponibles», sin cifras.
-  for (const title of SECRETARY_WIDGETS) {
+  // Panel: datos reales de la API. Los módulos de las fases 5 y 6 siguen «no disponibles», sin cifras.
+  for (const title of UNAVAILABLE_WIDGETS) {
     const card = page.getByRole("region", { name: title });
     await expect(card).toBeVisible();
     await expect(card).toContainText("Se mostrará aquí cuando");
+  }
+  for (const title of LIVE_WIDGETS) {
+    const card = page.getByRole("region", { name: title });
+    await expect(card).toBeVisible();
+    await expect(card).not.toContainText("Se mostrará aquí cuando");
   }
   await expect(page.getByRole("region", { name: "Actividad reciente" })).toHaveCount(0);
   await expect(page.getByText(/Actualizado:/)).toBeVisible();
@@ -82,14 +87,14 @@ test("la administración ve además la actividad reciente", async ({ page }) => 
 test("navegar a un módulo muestra su página y marca el ítem activo", async ({ page }) => {
   await loginAs(page, "SECRETARY");
   let nav = await openNav(page);
-  await nav.getByRole("link", { name: /Calendario/ }).click();
-  await expect(page).toHaveURL(/\/calendario$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Calendario" })).toBeVisible();
+  await nav.getByRole("link", { name: /Proyectos/ }).click();
+  await expect(page).toHaveURL(/\/proyectos$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Proyectos" })).toBeVisible();
   await expect(page.getByText("Este módulo estará disponible próximamente")).toBeVisible();
   // En móvil el cajón se cierra solo al navegar.
   await expect(page.getByRole("dialog")).toHaveCount(0);
   nav = await openNav(page);
-  await expect(nav.getByRole("link", { name: /Calendario/ })).toHaveAttribute(
+  await expect(nav.getByRole("link", { name: /Proyectos/ })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -149,11 +154,12 @@ test("una ruta inexistente muestra la página 404 en español", async ({ page })
   await expect(page).toHaveURL(/\/$/);
 });
 
-test("la bandeja de notificaciones no inventa avisos", async ({ page }) => {
+test("la bandeja de notificaciones es real: sin avisos dice la verdad", async ({ page }) => {
   await loginAs(page, "SECRETARY");
-  await page.getByRole("link", { name: "Notificaciones" }).click();
+  await page.getByRole("link", { name: /^Notificaciones/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Notificaciones" })).toBeVisible();
-  await expect(page.getByText(/estará disponible próximamente/)).toBeVisible();
+  await expect(page.getByText(/estará disponible próximamente/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Marcar todas como leídas" })).toBeVisible();
 });
 
 test("el enlace «Saltar al contenido» lleva el foco al contenido principal", async ({

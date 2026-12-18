@@ -78,7 +78,9 @@
 }
 .ipuc-calendar .fc-toolbar-title {
   font-size: 1.125rem;
-  text-transform: capitalize;
+}
+.ipuc-calendar .fc-toolbar-title::first-letter {
+  text-transform: uppercase;
 }
 .ipuc-calendar .fc-event {
   border-left-width: 4px;
@@ -95,4 +97,16 @@
 .ipuc-calendar .fc-event-special {
   border-style: dashed;
   cursor: default;
+}
+.ipuc-calendar .fc-day-other {
+  background: var(--muted);
+}
+.ipuc-calendar .fc-day-other .fc-daygrid-day-top {
+  opacity: 1;
+}
+.ipuc-calendar .fc-day-other .fc-daygrid-day-number {
+  color: var(--muted-foreground);
+}
+.ipuc-calendar .fc-daygrid-day-number {
+  color: var(--foreground);
 }

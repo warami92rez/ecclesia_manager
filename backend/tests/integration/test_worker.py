@@ -17,7 +17,19 @@ def test_worker_runs_ticks_and_stops(database: TestDatabase) -> None:
         database_url=database.worker_url,
         worker_poll_interval_seconds=0.01,
     )
-    run_worker(settings, threading.Event(), max_ticks=3)
+    assert run_worker(settings, threading.Event(), max_ticks=3) == 0
+
+
+def test_a_single_pass_reports_failing_jobs(
+    database: TestDatabase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = Settings(environment="test", log_format="console", database_url=database.worker_url)
+
+    def broken(_engine: object) -> None:
+        raise RuntimeError("falla simulada")
+
+    monkeypatch.setattr("app.workers.main.JOBS", [broken])
+    assert run_worker(settings, threading.Event(), max_ticks=1) == 1
 
 
 def test_worker_stops_when_event_is_set(database: TestDatabase) -> None:

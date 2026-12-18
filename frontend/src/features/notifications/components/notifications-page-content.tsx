@@ -115,10 +115,11 @@ export function NotificationsPageContent() {
                       <Button
                         size="sm"
                         variant="ghost"
+                        aria-label={`Marcar como leída: ${n.title}`}
                         disabled={markRead.isPending}
                         onClick={() => markRead.mutate(n.id, { onError: notifyApiError })}
                       >
-                        Marcar leída<span className="sr-only">: {n.title}</span>
+                        Marcar como leída
                       </Button>
                     )}
                   </li>

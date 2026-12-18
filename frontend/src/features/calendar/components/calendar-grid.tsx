@@ -1,6 +1,6 @@
 "use client";
 
-import type { DatesSetArg, EventClickArg, EventInput } from "@fullcalendar/core";
+import type { DatesSetArg, EventClickArg, EventContentArg, EventInput } from "@fullcalendar/core";
 import esLocale from "@fullcalendar/core/locales/es";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
@@ -87,6 +87,22 @@ export default function CalendarGrid({
     if (occurrence) onSelectOccurrence(occurrence);
   };
 
+  /**
+   * En la agenda (una tabla) el título es un botón real: se enfoca con Tab y se activa con Enter o Espacio.
+   * En las cuadrículas FullCalendar ya hace enfocable cada evento (`eventInteractive`) y se le da rol de botón.
+   */
+  const renderEvent = (arg: EventContentArg) =>
+    arg.view.type.startsWith("list") ? (
+      <button type="button" className="text-left underline-offset-2 hover:underline">
+        {arg.event.title}
+      </button>
+    ) : (
+      <span className="block truncate">
+        {arg.timeText && <span className="mr-1 font-semibold">{arg.timeText}</span>}
+        {arg.event.title}
+      </span>
+    );
+
   const narrow = typeof window !== "undefined" && window.innerWidth < 640;
 
   return (
@@ -102,12 +118,29 @@ export default function CalendarGrid({
           center: "title",
           right: "dayGridMonth,timeGridWeek,listMonth",
         }}
-        buttonText={{ today: "Hoy", month: "Mes", week: "Semana", list: "Agenda" }}
+        buttonText={{
+          prev: "Anterior",
+          next: "Siguiente",
+          today: "Hoy",
+          month: "Mes",
+          week: "Semana",
+          list: "Agenda",
+        }}
         height="auto"
         firstDay={1}
         events={events}
         eventInteractive
-        dayMaxEvents={3}
+        views={{ listMonth: { eventInteractive: false } }}
+        eventContent={renderEvent}
+        eventDidMount={(arg) => {
+          // El nombre accesible sale del contenido visible (hora + título); solo falta el rol de botón.
+          if (!arg.view.type.startsWith("list")) arg.el.setAttribute("role", "button");
+        }}
+        moreLinkDidMount={(arg) => arg.el.setAttribute("role", "button")}
+        // La celda se nombra por su contenido (FullCalendar la etiqueta solo con el número y oculta los eventos).
+        dayCellDidMount={(arg) => arg.el.removeAttribute("aria-labelledby")}
+        buttonIcons={false}
+        dayMaxEventRows={3}
         nowIndicator
         datesSet={handleDates}
         eventClick={handleClick}

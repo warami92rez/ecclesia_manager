@@ -44,7 +44,9 @@ describe("NotificationsPageContent", () => {
     get.mockResolvedValue({ data: { items: [item()], unread_count: 1 } });
     post.mockResolvedValue({ response: { ok: true } });
     renderWithClient(<NotificationsPageContent />);
-    await userEvent.click(await screen.findByRole("button", { name: /Marcar leída/ }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: /Marcar como leída: Culto dominical/ }),
+    );
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith("/api/v1/notifications/{notification_id}/read", {
         params: { path: { notification_id: "n1" } },
