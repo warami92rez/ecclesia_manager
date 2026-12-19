@@ -125,7 +125,7 @@ Una historia está terminada solo si cumple **todo**:
 | S-04 | Registro de valor facturado y pago con comprobante | «Valor por confirmar» hasta que se registre; US-05 | P1 | M |
 | S-05 | Alertas de vencimiento | Offsets por iglesia; aparecen en dashboard y bandeja | P1 | S |
 
-## E-10 · Reuniones y actas (Fase 6)
+## E-10 · Reuniones y actas (Fase 6 — entregada, ver informe 15)
 
 | ID | Historia | Criterios de aceptación | Prio | Tam. |
 |----|----------|------------------------|:----:|:----:|
@@ -133,7 +133,7 @@ Una historia está terminada solo si cumple **todo**:
 | M-02 | Acuerdos con responsable, fecha límite y seguimiento | US-06 | P1 | M |
 | M-03 | Convertir acuerdo en tarea | Idempotente (`UNIQUE`); copia título/responsable/fecha; enlace bidireccional | P1 | S |
 
-## E-11 · Notificaciones y worker (Fase 6; núcleo desde Fase 4)
+## E-11 · Notificaciones y worker (Fase 6; núcleo desde Fase 4 — W-05 y W-07 entregadas en la 6; W-03/W-04 diferidas por D-19)
 
 | ID | Historia | Criterios de aceptación | Prio | Tam. |
 |----|----------|------------------------|:----:|:----:|
@@ -154,7 +154,7 @@ Una historia está terminada solo si cumple **todo**:
 | DOC-03 | Biblioteca de documentos (sidebar) con filtro por entidad | Lista solo documentos accesibles | P1 | M |
 | DOC-04 | Borrado lógico + purga por retención | Política documentada | P2 | S |
 
-## E-13 · Configuración (Fase 6)
+## E-13 · Configuración (Fase 6 — entregada, ver informe 15)
 
 | ID | Historia | Criterios de aceptación | Prio | Tam. |
 |----|----------|------------------------|:----:|:----:|

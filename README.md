@@ -14,13 +14,13 @@ secretaría, actas y recordatorios de una iglesia local, diseñada desde el inic
 | 3. Interfaz y dashboard | ✅ Aprobada ([informe](docs/12-fase-3-interfaz-dashboard.md)) |
 | 4. Calendario y tareas | ✅ Aprobada ([informe](docs/13-fase-4-calendario-pastoral-tareas.md)) |
 | 5. Proyectos, finanzas y secretaría | ✅ Aprobada ([informe](docs/14-fase-5-proyectos-finanzas-secretaria.md)) |
-| 6. Actas y notificaciones | No iniciada |
+| 6. Actas, configuración y avisos | 🟡 Entregada, a la espera de aprobación ([informe](docs/15-fase-6-reuniones-configuracion.md)) |
 | 7. Pruebas y despliegue | No iniciada |
 
 **Despliegue de pruebas:** ver [docs/runbooks/despliegue-railway.md](docs/runbooks/despliegue-railway.md).
 
-La Fase 5 añade proyectos, finanzas (obligaciones y pagos con saldo derivado) y Secretaría (facturas puntuales y recurrentes); la subida de archivos queda diferida y **el worker que genera facturas y alertas aún no está desplegado en Railway** (ver informe). La Fase 4 añadió calendario con recurrencia, familia pastoral (permiso propio), tareas (lista y tablero) y bandeja de notificaciones; el worker que genera recordatorios **aún no está desplegado en Railway** (ver informe). La Fase 3 añadió la interfaz (menú, panel de inicio, mi cuenta). La Fase 2 añadió iglesias (tenants) con aislamiento por RLS, inicio de sesión, restablecimiento asistido de contraseña, permisos por rol
-y auditoría base. Actas, acuerdos y documentos llegan en la Fase 6.
+La Fase 6 añade reuniones y actas con acuerdos (convertibles en tareas), Configuración (datos de la iglesia, personas con invitación por enlace, categorías, avisos propios) y la actividad reciente del inicio; correo y archivos siguen diferidos (D-19) y **el worker no está desplegado en Railway** (ver informe). La Fase 5 añadió proyectos, finanzas (obligaciones y pagos con saldo derivado) y Secretaría (facturas puntuales y recurrentes); la subida de archivos queda diferida y **el worker que genera facturas y alertas aún no está desplegado en Railway** (ver informe). La Fase 4 añadió calendario con recurrencia, familia pastoral (permiso propio), tareas (lista y tablero) y bandeja de notificaciones; el worker que genera recordatorios **aún no está desplegado en Railway** (ver informe). La Fase 3 añadió la interfaz (menú, panel de inicio, mi cuenta). La Fase 2 añadió iglesias (tenants) con aislamiento por RLS, inicio de sesión, restablecimiento asistido de contraseña, permisos por rol
+y auditoría base. Los documentos quedan pendientes de la decisión de almacenamiento.
 El alta de una iglesia y su administrador se hace por línea de comandos (ver [runbook](docs/runbooks/desarrollo-local.md)).
 
 ## Cómo arrancar

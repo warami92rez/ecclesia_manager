@@ -127,6 +127,8 @@ Es idempotente: ejecutarlo varias veces no duplica avisos. La hora de aviso de c
 
 **Worker y facturas recurrentes (Fase 5):** además de los recordatorios, el worker genera cada pasada las facturas de las series activas dentro de `BILL_GENERATION_HORIZON_DAYS` (60 por defecto, 1–366). Es idempotente: se puede ejecutar `--once` las veces que haga falta. **E2E de la Fase 5** (`e2e/fase5.spec.ts`): usa los mismos `E2E_*` y `E2E_WORKER_CMD`; la prueba de la serie se omite si falta el comando del worker.
 
+**Limpieza y personas (Fase 6):** cada pasada del worker llama a `purge_auth_data` con `AUTH_RETENTION_DAYS` (30 por defecto, 1–3650); es idempotente. Para invitar a alguien: `Configuración → Personas → Invitar persona`, copiar el enlace (se muestra una vez, sirve una vez y vence según `RESET_TOKEN_MINUTES` (120 por defecto)) y entregarlo en persona o por un canal privado. **E2E de la Fase 6** (`e2e/fase6.spec.ts`): usa `E2E_ADMIN_*`, `E2E_SECRETARY_*` y `E2E_VIEWER_*`; crea una persona nueva por corrida en la base de desarrollo.
+
 **E2E de la Fase 4** (`e2e/fase4.spec.ts`): además de las variables `E2E_*` de arriba, el aviso necesita `E2E_WORKER_CMD` (un comando que ejecute una pasada del worker; la prueba se omite si falta) y,
 en la iglesia de prueba, `UPDATE organizations SET reminder_time = '00:00'` para que el aviso de «1 día antes» ya esté vencido. Como un aviso nunca se genera para una hora anterior a la creación de su regla,
 el comando de la prueba retrocede `reminder_rules.created_at` en la **base de desarrollo** antes de ejecutar el worker (la regla real de la ventana se prueba en `backend/tests/integration/test_reminders.py`).
