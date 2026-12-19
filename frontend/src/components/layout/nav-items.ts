@@ -88,7 +88,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Reuniones y actas",
     icon: BookOpen,
     anyOf: ["meetings:read"],
-    soon: true,
+    soon: false,
     summary: "Actas de reunión y acuerdos con responsable y fecha.",
   },
   {
@@ -104,8 +104,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Configuración",
     icon: Settings,
     anyOf: [],
-    soon: true,
-    summary: "Datos de la iglesia, usuarios y preferencias de notificación.",
+    soon: false,
+    summary:
+      "Mis avisos y, para la administración, los datos de la iglesia, las personas y las categorías.",
   },
 ];
 

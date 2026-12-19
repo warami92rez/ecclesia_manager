@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { DateText } from "@/components/shared/date-text";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -53,7 +55,23 @@ export function TaskList({
         ),
     },
     { id: "category", header: "Categoría", cell: (t) => t.category.name },
-    { id: "project", header: "Proyecto", cell: (t) => t.project?.name ?? "—" },
+    {
+      id: "project",
+      header: "Proyecto",
+      cell: (t) => (
+        <span>
+          {t.project?.name ?? "—"}
+          {t.agreement && (
+            <span className="text-muted-foreground block text-xs">
+              Acuerdo:{" "}
+              <Link href="/reuniones" className="underline">
+                {t.agreement.title}
+              </Link>
+            </span>
+          )}
+        </span>
+      ),
+    },
     { id: "assignee", header: "Responsable", cell: (t) => t.assignee?.full_name ?? "—" },
     { id: "priority", header: "Prioridad", cell: (t) => PRIORITY_LABEL[t.priority] },
     {

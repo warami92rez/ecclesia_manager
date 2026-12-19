@@ -58,6 +58,9 @@ function Card({
         {task.category.name} · {PRIORITY_LABEL[task.priority]}
         {task.assignee ? ` · ${task.assignee.full_name}` : ""}
       </p>
+      {task.agreement && (
+        <p className="text-muted-foreground text-xs">Acuerdo: {task.agreement.title}</p>
+      )}
       {task.due_at && (
         <p className="flex flex-wrap items-center gap-2 text-xs">
           Vence <DateText value={task.due_at} timeZone={timeZone} withTime />

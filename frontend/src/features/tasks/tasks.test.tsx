@@ -17,6 +17,7 @@ const task = (over: Partial<Task> = {}): Task => ({
   category: { id: "c1", name: "Culto", color: null },
   assignee: { id: "m1", full_name: "Ana Pérez" },
   project: null,
+  agreement: null,
   starts_at: null,
   due_at: null,
   status: "pending",

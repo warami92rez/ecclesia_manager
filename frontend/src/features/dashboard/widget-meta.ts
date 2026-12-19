@@ -70,6 +70,6 @@ export const WIDGET_META: Record<DashboardWidget["key"], Meta> = {
     icon: Activity,
     href: null,
     empty: "Aún no hay actividad registrada.",
-    unavailable: "Se mostrará aquí cuando exista actividad de los módulos.",
+    unavailable: "La actividad reciente la ve la administración de la iglesia.",
   },
 };
