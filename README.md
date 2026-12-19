@@ -14,7 +14,7 @@ secretaría, actas y recordatorios de una iglesia local, diseñada desde el inic
 | 3. Interfaz y dashboard | ✅ Aprobada ([informe](docs/12-fase-3-interfaz-dashboard.md)) |
 | 4. Calendario y tareas | ✅ Aprobada ([informe](docs/13-fase-4-calendario-pastoral-tareas.md)) |
 | 5. Proyectos, finanzas y secretaría | ✅ Aprobada ([informe](docs/14-fase-5-proyectos-finanzas-secretaria.md)) |
-| 6. Actas, configuración y avisos | 🟡 Entregada, a la espera de aprobación ([informe](docs/15-fase-6-reuniones-configuracion.md)) |
+| 6. Actas, configuración y avisos | ✅ Aprobada ([informe](docs/15-fase-6-reuniones-configuracion.md)) |
 | 7. Pruebas y despliegue | No iniciada |
 
 **Despliegue de pruebas:** ver [docs/runbooks/despliegue-railway.md](docs/runbooks/despliegue-railway.md).

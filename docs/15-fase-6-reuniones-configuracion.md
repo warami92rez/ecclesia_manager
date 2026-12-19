@@ -1,6 +1,6 @@
 # 15. Informe de la Fase 6 — Reuniones, actas, acuerdos y configuración
 
-Fecha: 2026-12-19 · **Pendiente de su aprobación** · Rama: `claude/awesome-allen-h3fsp4` (no integrada a `master`; producción sigue en la Fase 5).
+Fecha: 2026-12-19 · **Aprobada por la persona responsable el 2026-12-19** (incluye D-20…D-24) · Rama: `claude/awesome-allen-h3fsp4` (no integrada a `master`; producción sigue en la Fase 5).
 Cubre M-01…M-03 (E-10), G-01…G-03 (E-13), W-05 y W-07 (E-11) y el widget «Actividad reciente». Ver [ADR-0020](adr/0020-administracion-de-personas-y-configuracion.md).
 
 ## Decisiones tomadas por mí (para que las confirme o corrija)
