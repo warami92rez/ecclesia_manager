@@ -6,10 +6,12 @@ from app.api.v1 import (
     dashboard,
     finance,
     lookups,
+    meetings,
     notifications,
     pastoral,
     projects,
     secretaria,
+    settings,
     system,
     tasks,
     users,
@@ -28,3 +30,5 @@ api_router.include_router(notifications.router)
 api_router.include_router(projects.router)
 api_router.include_router(finance.router)
 api_router.include_router(secretaria.router)
+api_router.include_router(meetings.router)
+api_router.include_router(settings.router)

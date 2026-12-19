@@ -39,6 +39,16 @@ PERMISSION_ROUTES = {
     ("GET", "/api/v1/secretaria/bills"),
     ("POST", "/api/v1/secretaria/bills/{bill_id}/payments"),
     ("POST", "/api/v1/secretaria/bills/{bill_id}/payments/{payment_id}/void"),
+    ("GET", "/api/v1/meetings"),
+    ("POST", "/api/v1/meetings/{meeting_id}/approve"),
+    ("POST", "/api/v1/agreements/{agreement_id}/task"),
+    ("GET", "/api/v1/settings/organization"),
+    ("GET", "/api/v1/users"),
+    ("POST", "/api/v1/users"),
+    ("PUT", "/api/v1/users/{membership_id}/role"),
+    ("GET", "/api/v1/settings/categories"),
+    ("GET", "/api/v1/notifications/preferences"),
+    ("PUT", "/api/v1/notifications/preferences"),
 }
 
 

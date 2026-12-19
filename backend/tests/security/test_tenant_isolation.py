@@ -241,7 +241,8 @@ def test_runtime_roles_cannot_change_memberships_or_create_organizations_and_use
     a: SeededOrg = world["a"]  # type: ignore[assignment]
     ua: SeededUser = world["ua"]  # type: ignore[assignment]
     statements = [
-        "UPDATE memberships SET role = 'church_admin'",
+        "UPDATE memberships SET user_id = organization_id",  # rol y estado sí se editan (Fase 6); nada más
+        "UPDATE memberships SET organization_id = gen_random_uuid()",
         "DELETE FROM memberships",
         "INSERT INTO organizations (name, short_name, slug) VALUES ('x', 'x', 'x-org')",
         "UPDATE organizations SET status = 'archived'",
@@ -352,6 +353,7 @@ def test_definer_role_is_not_loginable(database: TestDatabase) -> None:
         "list_active_organizations",
         "purge_auth_data",
         "platform_find_organization",
+        "admin_invite_user",
     }
 
 

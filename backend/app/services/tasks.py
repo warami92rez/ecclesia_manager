@@ -12,12 +12,21 @@ from app.core.errors import AppError
 from app.core.permissions import Permission
 from app.models import Task
 from app.repositories.lookups import LookupRepository
+from app.repositories.meetings import MeetingRepository
 from app.repositories.notifications import NotificationRepository
 from app.repositories.projects import ProjectRepository
 from app.repositories.tasks import OPEN_STATUSES, TaskFilters, TaskRepository
 from app.schemas.lookups import CategoryRef, MemberRef
 from app.schemas.projects import ProjectRef
-from app.schemas.tasks import STATUSES, TaskBoard, TaskBody, TaskOut, TaskPage, TaskStatus
+from app.schemas.tasks import (
+    STATUSES,
+    AgreementRef,
+    TaskBoard,
+    TaskBody,
+    TaskOut,
+    TaskPage,
+    TaskStatus,
+)
 from app.services.audit import AuditService
 from app.services.calendar import Clock
 from app.services.common import conflict, invalid, not_found, require_org
@@ -43,6 +52,7 @@ class TaskService:
         self._lookups = LookupRepository(session)
         self._notifications = NotificationRepository(session)
         self._projects = ProjectRepository(session)
+        self._meetings = MeetingRepository(session)
         self._audit = AuditService(session)
         self._now = now or utcnow
 
@@ -65,7 +75,13 @@ class TaskService:
         return task
 
     # ------------------------------------------------------------------ escritura
-    def create(self, ctx: AuthContext, body: TaskBody) -> TaskOut:
+    def create(
+        self,
+        ctx: AuthContext,
+        body: TaskBody,
+        *,
+        source_agreement_id: uuid.UUID | None = None,
+    ) -> TaskOut:
         organization_id = require_org(ctx)
         self._check_refs(body)
         task = self._tasks.add(
@@ -73,6 +89,7 @@ class TaskService:
                 organization_id=organization_id,
                 created_by=ctx.user_id,
                 status="pending",
+                source_agreement_id=source_agreement_id,
                 **self._fields(body),
             )
         )
@@ -200,12 +217,18 @@ class TaskService:
             {t.assignee_membership_id for t in tasks if t.assignee_membership_id}
         )
         projects = self._projects.refs({t.project_id for t in tasks if t.project_id})
+        agreements = self._meetings.agreement_refs(
+            {t.source_agreement_id for t in tasks if t.source_agreement_id}
+        )
         now = self._now()
         outs: list[TaskOut] = []
         for task in tasks:
             category = categories[task.category_id]
             assignee = task.assignee_membership_id
             project = projects.get(task.project_id) if task.project_id else None
+            agreement = (
+                agreements.get(task.source_agreement_id) if task.source_agreement_id else None
+            )
             outs.append(
                 TaskOut(
                     id=task.id,
@@ -217,6 +240,11 @@ class TaskService:
                     if assignee and assignee in names
                     else None,
                     project=ProjectRef(id=project.id, name=project.name) if project else None,
+                    agreement=AgreementRef(
+                        id=agreement.id, title=agreement.title, meeting_id=agreement.meeting_id
+                    )
+                    if agreement
+                    else None,
                     starts_at=task.starts_at,
                     due_at=task.due_at,
                     status=task.status,

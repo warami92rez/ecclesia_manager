@@ -3,11 +3,11 @@
 import datetime as dt
 import uuid
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.models import Notification
+from app.models import Notification, NotificationMute
 
 MAX_LISTED = 100
 
@@ -28,7 +28,9 @@ class NotificationRepository:
         entity_id: uuid.UUID | None,
         dedupe_key: str,
     ) -> bool:
-        """Inserta el aviso salvo que ya exista ``dedupe_key`` (idempotente). Devuelve True si se creó."""
+        """Inserta el aviso salvo que ya exista ``dedupe_key`` (idempotente) o la persona lo haya silenciado."""
+        if type_ in self.muted_types(recipient_membership_id):
+            return False
         stmt = (
             insert(Notification)
             .values(
@@ -108,3 +110,29 @@ class NotificationRepository:
         if hidden_types:
             stmt = stmt.where(Notification.type.not_in(hidden_types))
         return len(self._s.execute(stmt).all())
+
+    # ------------------------------------------------------------------ avisos silenciados (W-05)
+    def muted_types(self, membership_id: uuid.UUID) -> set[str]:
+        stmt = select(NotificationMute.type).where(NotificationMute.membership_id == membership_id)
+        return set(self._s.scalars(stmt))
+
+    def replace_mutes(
+        self,
+        organization_id: uuid.UUID,
+        membership_id: uuid.UUID,
+        muted: set[str],
+        *,
+        keep: set[str],
+    ) -> None:
+        """Deja silenciados exactamente ``muted`` (más los de ``keep``, que la persona no puede ver ni cambiar)."""
+        statement = delete(NotificationMute).where(NotificationMute.membership_id == membership_id)
+        if keep:
+            statement = statement.where(NotificationMute.type.not_in(keep))
+        self._s.execute(statement)
+        for kind in sorted(muted):
+            self._s.add(
+                NotificationMute(
+                    organization_id=organization_id, membership_id=membership_id, type=kind
+                )
+            )
+        self._s.flush()

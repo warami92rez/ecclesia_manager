@@ -307,7 +307,7 @@ def test_revoked_membership_or_suspended_org_removes_active_organization(
     client: TestClient, seed: Seeder
 ) -> None:
     org = seed.org()
-    user = seed.member(org, "church_admin")
+    user = seed.member(org, "secretary")
     login(client, user)
     assert client.get("/api/v1/auth/me").json()["organization"] is not None
 

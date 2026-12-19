@@ -84,6 +84,19 @@ def generate_bills_at(
     return results
 
 
+def purge_auth_data_at(engine: Engine, *, retention_days: int) -> int:
+    """Borra sesiones vencidas o revocadas, enlaces de restablecimiento vencidos e intentos de ingreso antiguos
+    (W-07). Usa la función de base de datos (``purge_auth_data``); no toca datos de negocio. Idempotente."""
+    with Session(engine) as session:
+        removed = session.execute(
+            text("SELECT purge_auth_data(make_interval(days => :days))"), {"days": retention_days}
+        ).scalar_one()
+        session.commit()
+    if removed:
+        log.info("worker.auth_purged", removed=removed)
+    return int(removed)
+
+
 def generate_reminders(engine: Engine) -> None:
     generate_reminders_at(engine, utcnow())
 
@@ -95,4 +108,7 @@ def build_jobs(settings: Settings) -> list[Callable[[Engine], None]]:
     def generate_bills(engine: Engine) -> None:
         generate_bills_at(engine, utcnow(), horizon_days=settings.bill_generation_horizon_days)
 
-    return [generate_bills, generate_reminders]
+    def purge_auth(engine: Engine) -> None:
+        purge_auth_data_at(engine, retention_days=settings.auth_retention_days)
+
+    return [generate_bills, generate_reminders, purge_auth]

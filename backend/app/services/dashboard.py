@@ -2,8 +2,8 @@
 
 Cada widget declara el permiso que lo habilita y la función que lo calcula. Los módulos que ya existen (calendario,
 familia pastoral y tareas de la Fase 4; proyectos, finanzas y Secretaría de la Fase 5) consultan datos reales:
-``empty`` si no hay registros, ``ready`` si los hay. Los que aún no existen devuelven ``unavailable`` (nunca cifras
-de relleno) y se sustituyen en la Fase 6 sin tocar el contrato ni el frontend.
+``empty`` si no hay registros, ``ready`` si los hay. La actividad reciente (Fase 6) sale de la
+bitácora de auditoría. Un módulo que aún no existiera devolvería ``unavailable`` (nunca cifras de relleno).
 """
 
 import datetime as dt
@@ -19,6 +19,7 @@ from app.core.errors import AppError
 from app.core.permissions import Permission
 from app.repositories.organizations import OrganizationRepository
 from app.schemas.dashboard import DashboardItem, DashboardSummary, DashboardWidget, WidgetKey
+from app.services.admin import AdminService
 from app.services.bills import BillService
 from app.services.calendar import CalendarService
 from app.services.finance import FinanceService
@@ -45,13 +46,6 @@ class Scope:
 
 
 Provider = Callable[[Scope], DashboardWidget]
-
-
-def _unavailable(key: WidgetKey) -> Provider:
-    def provider(_scope: Scope) -> DashboardWidget:
-        return DashboardWidget(key=key, state="unavailable", count=0, items=[])
-
-    return provider
 
 
 def _widget(key: WidgetKey, count: int, items: list[DashboardItem]) -> DashboardWidget:
@@ -168,6 +162,22 @@ def _pending_utilities(scope: Scope) -> DashboardWidget:
     )
 
 
+def _recent_activity(scope: Scope) -> DashboardWidget:
+    # Solo acciones de la lista blanca, con su texto: nunca contenido de actas, datos pastorales ni lecturas.
+    entries = AdminService(scope.session).recent_activity(MAX_ITEMS, scope.zone)
+    items = [
+        DashboardItem(
+            id=str(e.id),
+            title=e.summary,
+            detail=e.actor,
+            date=e.created_at.astimezone(scope.zone).date(),
+            href=e.href,
+        )
+        for e in entries
+    ]
+    return _widget(WidgetKey.RECENT_ACTIVITY, len(items), items)
+
+
 @dataclass(frozen=True)
 class WidgetSpec:
     key: WidgetKey
@@ -189,7 +199,7 @@ WIDGETS: tuple[WidgetSpec, ...] = (
     WidgetSpec(
         WidgetKey.RECENT_ACTIVITY,
         frozenset({P.AUDIT_READ}),
-        _unavailable(WidgetKey.RECENT_ACTIVITY),
+        _recent_activity,
     ),
 )
 

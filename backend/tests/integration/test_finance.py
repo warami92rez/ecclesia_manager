@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tests.actors import Actor
-from tests.support import Seeder
+from tests.support import Seeder, local_today
 
 pytestmark = pytest.mark.db
 
@@ -17,7 +17,7 @@ OBLIGATIONS = "/api/v1/finance/obligations"
 
 
 def _day(offset: int) -> str:
-    return (dt.date.today() + dt.timedelta(days=offset)).isoformat()
+    return (local_today() + dt.timedelta(days=offset)).isoformat()
 
 
 def obligation_body(**overrides: Any) -> dict[str, Any]:

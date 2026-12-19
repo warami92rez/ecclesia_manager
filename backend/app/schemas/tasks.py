@@ -44,6 +44,16 @@ class TaskStatusBody(BaseModel):
     status: TaskStatus
 
 
+class AgreementRef(BaseModel):
+    """Acuerdo de acta del que nació la tarea (enlace bidireccional, M-03)."""
+
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
+    id: uuid.UUID
+    title: str
+    meeting_id: uuid.UUID
+
+
 class TaskOut(BaseModel):
     model_config = ConfigDict(json_schema_serialization_defaults_required=True)
 
@@ -54,6 +64,7 @@ class TaskOut(BaseModel):
     category: CategoryRef
     assignee: MemberRef | None
     project: ProjectRef | None
+    agreement: AgreementRef | None
     starts_at: dt.datetime | None
     due_at: dt.datetime | None
     status: TaskStatus

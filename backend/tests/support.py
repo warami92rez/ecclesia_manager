@@ -1,9 +1,11 @@
 """Ayudas de prueba: datos semilla (con el superusuario, que ignora RLS) y cliente autenticado."""
 
+import datetime as dt
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from zoneinfo import ZoneInfo
 
 from app.core.config import Settings
 from app.core.security import PasswordService
@@ -147,3 +149,12 @@ def login(client: TestClient, user: SeededUser, password: str | None = None) -> 
 def write_headers(me: dict[str, object]) -> dict[str, str]:
     """Cabeceras de una petición con efectos hecha por el navegador de la propia aplicación."""
     return {"Origin": ORIGIN, "X-CSRF-Token": str(me["csrf_token"])}
+
+
+def local_today() -> dt.date:
+    """Hoy en la zona de la iglesia de prueba (America/Bogota), como lo calcula la aplicación.
+
+    ``dt.date.today()`` usa la zona del sistema (UTC en CI): entre las 00:00 y las 05:00 UTC difiere un día y haría
+    fallar pruebas por hora del día.
+    """
+    return dt.datetime.now(ZoneInfo("America/Bogota")).date()

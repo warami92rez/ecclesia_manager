@@ -11,7 +11,7 @@ from sqlalchemy import create_engine
 
 from tests.actors import Actor
 from tests.dbtools import TestDatabase
-from tests.support import Seeder
+from tests.support import Seeder, local_today
 
 pytestmark = pytest.mark.db
 
@@ -20,7 +20,7 @@ BILLS = "/api/v1/secretaria/bills"
 
 
 def _day(offset: int) -> str:
-    return (dt.date.today() + dt.timedelta(days=offset)).isoformat()
+    return (local_today() + dt.timedelta(days=offset)).isoformat()
 
 
 class Ctx:
@@ -36,7 +36,7 @@ class Ctx:
             "provider": "Empresa de Acueducto",
             "category_id": str(self.category),
             "day_of_month": 10,
-            "start_date": dt.date.today().replace(day=1).isoformat(),
+            "start_date": local_today().replace(day=1).isoformat(),
             "expected_amount": "85000.00",
         }
         base.update(overrides)
@@ -106,7 +106,7 @@ def test_generation_is_idempotent_and_skips_paused_series(
 
 
 def test_series_end_date_stops_generation(c: Ctx) -> None:
-    end = dt.date.today() + dt.timedelta(days=1)
+    end = local_today() + dt.timedelta(days=1)
     series = c.secretary.post(SERIES, c.series_body(end_date=end.isoformat())).json()
     assert all(b["due_date"] <= end.isoformat() for b in c.bills(recurring_bill_id=series["id"]))
 
@@ -216,8 +216,9 @@ def test_due_alerts_are_created_once_for_people_who_manage_the_module(
     bill = c.secretary.post(BILLS, c.bill_body(title="Luz", due_date=_day(1))).json()
     c.seed.execute(
         "INSERT INTO obligations (organization_id, title, amount_total, due_date, created_by) "
-        "VALUES (:o, 'Cuota', 100, current_date + 1, :u)",
+        "VALUES (:o, 'Cuota', 100, :d, :u)",
         o=c.org.id,
+        d=local_today() + dt.timedelta(days=1),
         u=c.secretary.user.id,
     )
     # El aviso no se dispara antes de la creación del registro: se retrocede su fecha de alta.
